@@ -1,0 +1,105 @@
+---
+name: gcse-worksheet-skill
+description: Use this when creating, adapting, or checking a UK GCSE worksheet, practice paper, homework, or revision sheet with a separate teacher mark scheme for GCSE Maths, Biology, Chemistry, Physics, Combined Science, English Language, English Literature, History, Geography, Computer Science, or Business, for AQA, Pearson Edexcel, or OCR, at Foundation or Higher tier, with exam-board command words, realistic mark allocations, and British English.
+---
+
+# GCSE Worksheet Skill
+
+Generate exam-grade UK GCSE worksheets and a **separate** teacher mark scheme for the main GCSE subjects, written in British English and matched to the exam board, tier, and target grade band the user asks for.
+
+All questions must be **original**. Never copy or lightly reword past-paper questions, mark schemes, or literary extracts published by AQA, Pearson Edexcel, OCR, or WJEC/Eduqas. Write new exam-style questions and, for English, original unseen passages or clearly identified public-domain extracts.
+
+## Reference files (load only what the task needs)
+
+| File | Load it when you need |
+| --- | --- |
+| [references/exam-boards-and-tiering.md](references/exam-boards-and-tiering.md) | Board differences (AQA, Edexcel, OCR), Foundation vs Higher boundaries, calculator rules, Assessment Objectives |
+| [references/command-words.md](references/command-words.md) | What each command word requires and how many marks it usually carries |
+| [references/subject-blueprints.md](references/subject-blueprints.md) | Subject-specific structure, question types, and traps for each subject |
+| [references/mark-scheme-standards.md](references/mark-scheme-standards.md) | M1/A1/B1/ft notation, level-of-response bands, SPaG marks, misconception notes |
+| [references/printable-templates.md](references/printable-templates.md) | Markdown and print-ready A4 HTML/CSS templates for the worksheet and mark scheme |
+| [references/quality-checklist.md](references/quality-checklist.md) | The final pre-delivery checklist |
+
+Worked examples to copy the format from:
+
+- [examples/maths-higher-quadratics/worksheet.md](examples/maths-higher-quadratics/worksheet.md) and [mark-scheme.md](examples/maths-higher-quadratics/mark-scheme.md)
+- [examples/science-combined-osmosis/worksheet.md](examples/science-combined-osmosis/worksheet.md) and [mark-scheme.md](examples/science-combined-osmosis/mark-scheme.md)
+- [examples/english-language-unseen-analysis/worksheet.md](examples/english-language-unseen-analysis/worksheet.md) and [mark-scheme.md](examples/english-language-unseen-analysis/mark-scheme.md)
+
+## Workflow
+
+### 1. Lock the brief
+
+Before writing any question, fix these. If the user left one out, choose a sensible default and **state the assumption** at the top of your reply.
+
+| Item | Options / default |
+| --- | --- |
+| Subject | Maths, Biology, Chemistry, Physics, Combined Science, English Language, English Literature, History, Geography, Computer Science, Business |
+| Exam board | AQA, Pearson Edexcel, OCR, or "board-neutral" (default: board-neutral, using conventions shared by all three) |
+| Tier | Foundation (grades 1–5) or Higher (grades 4–9) for tiered subjects; English, History, Geography, Computer Science, and Business are untiered |
+| Target grade band | e.g. 3–4, 5–6, 7–9; controls difficulty and how much scaffolding |
+| Topic / sub-topic | As specific as possible, e.g. "solving quadratics by factorising and the formula" |
+| Duration and total marks | Default about 1 mark per 1–1.5 minutes; state both in the header |
+| Calculator policy | Maths: state **Non-calculator** or **Calculator**. Science: calculators are allowed; say so |
+| Output format | Markdown (default) or printable A4 HTML |
+
+If the user names a board, follow that board's command words, paper conventions, and mark-scheme style (see the exam-boards reference). If the request conflicts with the tier (for example, completing the square on a Foundation Maths sheet), say so and offer the nearest tier-appropriate alternative.
+
+### 2. Build the pedagogical progression
+
+Order the questions so demand rises:
+
+1. **Warm-up / Recall (AO1):** 2–4 short questions worth 1–2 marks each: definitions, facts, single-step techniques.
+2. **Core Application (AO2):** structured questions worth 2–4 marks: apply a method, interpret data, explain a process.
+3. **Exam-Style Problem Solving / Extended Response (AO3):** multi-step problems, "show that" questions, source or data analysis, and level-of-response questions (6 marks in Science and many Humanities tasks; 8–12 marks in some Humanities and English tasks).
+4. **Stretch / Grade 8–9 Challenge (Higher tier or top grade bands only):** one or two questions that need reasoning, an unfamiliar context, or linking ideas. Label it **Stretch**.
+
+Rough mark split: about 25–35% warm-up, 40–50% core, 20–30% exam-style and stretch. Adjust for the target grade band.
+
+### 3. Write the student worksheet
+
+- Put a header block at the top: title, subject, board style, tier, calculator policy, time allowed, **Total marks**, and lines for Name and Date.
+- Give every question a number, a command word, and a mark allocation in square brackets, e.g. `[3 marks]`. Use sub-parts (a), (b), (c) where a question has stages.
+- Match marks to demand: `[1 mark]` for a single fact or value, `[2 marks]`–`[4 marks]` for methods and explanations, `[6 marks]` for level-of-response Science and short extended answers, up to `[9 marks]` or `[12 marks]` for longer Humanities and English responses.
+- Use the command word that matches what is marked (see [references/command-words.md](references/command-words.md)). "State" means no explanation; "Explain" needs reasons; "Show that" gives the answer and marks the working.
+- Leave answer space: lines for prose, a working box for calculations, and units printed after the answer line where a unit is expected.
+- Give data in tables with units in the headings. Make diagrams describable in words or simple ASCII/Markdown if no image is available; never refer to a figure that is not there.
+- Keep numbers realistic and suitable for the calculator policy. On non-calculator sheets, choose values that give exact or simple answers.
+- Use British English spelling and conventions throughout: analyse, summarise, colour, metres, standardise, practise (verb), practice (noun), labelled, modelled. Use UK units and contexts.
+- Do not reveal answers in the question text, hints, tables, or file names of the student sheet.
+
+### 4. Write the separate Teacher Mark Scheme
+
+Always produce the mark scheme as a **separate document or section that starts on a new page**, never inline beside the student questions.
+
+- Repeat the header details and the total marks.
+- **Maths and calculations:** use `M1` (method), `A1` (accuracy, usually dependent on the method mark), `B1` (independent mark), `ft` (follow through), `SC` (special case), `oe` (or equivalent), `cao` (correct answer only), `awrt` (answers which round to), `dep` (dependent), and `isw` (ignore subsequent working). Show acceptable alternative methods.
+- **Short science and humanities answers:** give the creditable points, how many are needed per mark, and accepted alternatives.
+- **Level-of-response questions (6 marks, and 8/9/12-mark extended responses):** give Level 3 / Level 2 / Level 1 bands with mark ranges and descriptors, plus **indicative content**. Say that indicative content is not a checklist and that levels are judged on the quality of the response. Add SPaG marks only where the real assessment awards them.
+- **English:** state the Assessment Objective assessed, the level bands, and indicative ideas with short quotations from the passage.
+- For **every** question, add a **Common misconceptions** note: the typical wrong answer or error and why it loses marks.
+- Give a final mark total that equals the worksheet header total.
+
+See [references/mark-scheme-standards.md](references/mark-scheme-standards.md).
+
+### 5. Run the Self-Verification Gate (mandatory)
+
+Do all of these before delivering. Fix any failure and check again.
+
+1. **Independent re-solve:** answer every question from scratch without looking at the mark scheme, then compare. Recompute every numerical answer, unit conversion, percentage, and equation, with a calculator, Python, or another independent method. Check significant figures, rounding, and units.
+2. **Mark-sum audit:** add the marks on each question and sub-part. The sum must equal the total in the worksheet header and the total in the mark scheme. Each question's mark-scheme marks must add up to the marks printed on that question.
+3. **Tier boundary audit:** on Foundation sheets, confirm no Higher-only content appears (for example, in Maths: completing the square, the quadratic formula, sine and cosine rules, circle theorems, conditional probability, histograms with unequal class widths, functions notation, iteration). On Higher sheets, confirm the stretch reaches grades 7–9.
+4. **Command word and demand check:** each command word matches what the mark scheme rewards.
+5. **Answer-leak check:** the student sheet contains no answers, worked solutions, or mark-scheme notes.
+6. **Board and originality check:** content fits the named board and tier; every question and passage is original.
+7. **Language check:** British English spelling, clear wording, unambiguous questions, accessible layout.
+
+Finish with a short note listing the brief assumptions and confirming the gate checks passed. If any check could not be done, say which one.
+
+## Output checklist
+
+- [ ] Student worksheet with header block, numbered questions, command words, `[n marks]`, and answer space
+- [ ] Separate teacher mark scheme with notation or level bands, indicative content, and common misconceptions
+- [ ] Mark totals agree everywhere
+- [ ] Tier, board, calculator policy, and British English respected
+- [ ] Self-Verification Gate completed

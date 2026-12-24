@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify skill metadata, links, examples, and installer
+        run: sh scripts/verify.sh
+
+      - name: Syntax-check installer
+        run: sh -n scripts/install.sh

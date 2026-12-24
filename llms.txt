@@ -1,0 +1,39 @@
+# gcse-worksheet-skill
+
+> A portable AI agent skill for generating exam-grade UK GCSE worksheets and separate teacher mark schemes across the main GCSE subjects, for AQA, Pearson Edexcel, and OCR.
+
+Repository: https://github.com/Innerdialogue/gcse-worksheet-skill
+
+All links below are relative to the repository root, so this index works offline, in forks, and on GitHub.
+
+## Skill
+
+- [SKILL.md](SKILL.md): Workflow for locking the brief, building GCSE progression, applying command words and marks, writing a separate teacher mark scheme, and running the self-verification gate.
+
+## References
+
+- [Exam boards, tiering, calculators, and Assessment Objectives](references/exam-boards-and-tiering.md): AQA, Edexcel, and OCR overview, Foundation and Higher boundaries, calculator conventions, and AOs.
+- [Command words](references/command-words.md): UK GCSE command words and what each requires for full marks.
+- [Subject blueprints](references/subject-blueprints.md): Worksheet structures and traps for Maths, the sciences, English, History, Geography, Computer Science, and Business.
+- [Mark scheme standards](references/mark-scheme-standards.md): M1/A1/B1/ft notation, level-of-response rubrics, SPaG marks, and misconception notes.
+- [Printable templates](references/printable-templates.md): Markdown and print-ready A4 HTML/CSS templates.
+- [Quality checklist](references/quality-checklist.md): Pre-delivery verification checklist.
+
+## Examples
+
+- [Maths Higher quadratics worksheet](examples/maths-higher-quadratics/worksheet.md): AQA-style Higher tier, 25 marks, 30 minutes, non-calculator.
+- [Maths Higher quadratics mark scheme](examples/maths-higher-quadratics/mark-scheme.md): Method and accuracy marks, alternatives, and common misconceptions.
+- [Combined Science osmosis worksheet](examples/science-combined-osmosis/worksheet.md): AQA-style Foundation/Higher crossover, 20 marks, required practical calculation and a 6-mark question.
+- [Combined Science osmosis mark scheme](examples/science-combined-osmosis/mark-scheme.md): Point marks, calculation marks, and 6-mark level descriptors.
+- [English Language unseen analysis worksheet](examples/english-language-unseen-analysis/worksheet.md): Original fiction passage with AO1, AO2, and AO4 questions, 28 marks.
+- [English Language unseen analysis mark scheme](examples/english-language-unseen-analysis/mark-scheme.md): Level bands and indicative content.
+
+## Repository files
+
+- [README.md](README.md): Summary, subjects and boards, installation, examples, verification, tested hosts, and licence.
+- [AGENTS.md](AGENTS.md): Instructions for coding agents editing this repository.
+- [scripts/install.sh](scripts/install.sh): POSIX sh installer with --target, --dry-run, and --help.
+- [scripts/install.ps1](scripts/install.ps1): Windows PowerShell installer with -Target, -DryRun, and -Help.
+- [scripts/verify.sh](scripts/verify.sh): Validates metadata, links, example pairs, mark totals, numerical answers, and the installer.
+- [.github/workflows/ci.yml](.github/workflows/ci.yml): Read-only CI (contents: read) running the verifier.
+- [LICENSE](LICENSE): MIT licence for this repository.
