@@ -20,7 +20,8 @@ All links below are relative to the repository root, so this index works offline
 - [Quality checklist](references/quality-checklist.md): Pre-delivery verification checklist, including the mandatory Python verification pass for Maths and Science.
 - [Specification-code and Higher-only topic index](references/spec-topic-index.md): Public specification structure for Maths, Combined Science, English, Computer Science, History, Geography, and Business, with Higher-only boundaries and required practicals.
 - [Differentiation and SEND scaffolding](references/differentiation-and-send.md): Support, Core, and Stretch versions, and 3-tier packs on the same topic.
-- [Inline SVG exam diagrams](references/svg-diagrams.md): Black-and-white SVG templates for geometry, coordinate grids, circuits, and Venn diagrams.
+- [Inline SVG exam diagrams](references/svg-diagrams.md): Black-and-white SVG templates for geometry, coordinate grids, circuits, and Venn diagrams, and the `scripts/plot_svg.py` helper.
+- [GCSE formula and data sheets](references/gcse-formula-and-data-sheets.md): Physics equations to recall and equations given on the equation sheet, Maths formulae by tier, and Chemistry ions, gas tests, flame tests, and relative atomic masses.
 
 ## Examples
 
@@ -30,6 +31,12 @@ All links below are relative to the repository root, so this index works offline
 - [Combined Science osmosis mark scheme](examples/science-combined-osmosis/mark-scheme.md): Point marks, calculation marks, and 6-mark level descriptors.
 - [English Language unseen analysis worksheet](examples/english-language-unseen-analysis/worksheet.md): Original fiction passage with AO1, AO2, and AO4 questions, 28 marks.
 - [English Language unseen analysis mark scheme](examples/english-language-unseen-analysis/mark-scheme.md): Level bands and indicative content.
+- [Physics Higher energy and electricity worksheet](examples/physics-higher-energy-electricity/worksheet.md): AQA-style Higher tier, 25 marks, 30 minutes, calculator allowed, with an exact I–V graph.
+- [Physics Higher energy and electricity mark scheme](examples/physics-higher-energy-electricity/mark-scheme.md): Calculation marks and a 6-mark required practical.
+- [Chemistry Higher quantitative worksheet](examples/chemistry-higher-quantitative/worksheet.md): AQA-style separate Chemistry Higher tier, 22 marks, 25 minutes, calculator allowed.
+- [Chemistry Higher quantitative mark scheme](examples/chemistry-higher-quantitative/mark-scheme.md): M_r, moles, reacting masses, limiting reactant, concentration, and percentage yield.
+- [Computer Science OCR J277 algorithms worksheet](examples/computer-science-ocr-j277-algorithms/worksheet.md): OCR J277-style Paper 2, 24 marks, 30 minutes, non-calculator.
+- [Computer Science OCR J277 algorithms mark scheme](examples/computer-science-ocr-j277-algorithms/mark-scheme.md): Search, merge sort, trace table, and a validated algorithm.
 
 ## Repository files
 
@@ -38,6 +45,8 @@ All links below are relative to the repository root, so this index works offline
 - [scripts/install.sh](scripts/install.sh): POSIX sh installer with --target, --dry-run, and --help.
 - [scripts/install.ps1](scripts/install.ps1): Windows PowerShell installer with -Target, -DryRun, and -Help.
 - [scripts/render_html.py](scripts/render_html.py): Renders a worksheet and optional mark scheme as print-ready A4 HTML.
+- [scripts/plot_svg.py](scripts/plot_svg.py): Draws deterministic black-and-white SVG triangles, coordinate grids, and bar charts.
+- [docs/preview-a4.png](docs/preview-a4.png): Page 1 of the Maths Higher quadratics paper rendered as A4.
 - [scripts/verify.sh](scripts/verify.sh): Validates metadata, links, example pairs, mark totals, numerical answers, the HTML renderer, and the installer.
 - [.github/workflows/ci.yml](.github/workflows/ci.yml): Read-only CI (contents: read) running the verifier.
 - [LICENSE](LICENSE): MIT licence for this repository.

@@ -9,6 +9,15 @@ Generate exam-grade UK GCSE worksheets and a **separate** teacher mark scheme fo
 
 All questions must be **original**. Never copy or lightly reword past-paper questions, mark schemes, or literary extracts published by AQA, Pearson Edexcel, OCR, or WJEC/Eduqas. Write new exam-style questions and, for English, original unseen passages or clearly identified public-domain extracts.
 
+### Zero-hallucination quote and primary-source rule
+
+This rule is mandatory for **English Literature set texts** and **History primary sources**.
+
+- If the user provides an extract or quotation, use it **verbatim**. Do not complete, correct, or extend it from memory.
+- If no extract is provided, do **not** present wording recalled from memory as a real quotation. Either write a clearly labelled **original unseen passage** or **original practice extract**, or build the questions around theme, character, structure, or context and insert a placeholder such as `[Teacher: insert chosen extract from Act X Scene Y here]`.
+- Never fabricate a "real" historical quotation, and never quote Shakespeare, Dickens, Priestley, or another set-text author from memory unless the wording has been checked against a verified text supplied for the task.
+- A public-domain extract may be used only when its wording has been checked against a reliable copy and the work is named.
+
 ## Reference files (load only what the task needs)
 
 | File | Load it when you need |
@@ -21,13 +30,17 @@ All questions must be **original**. Never copy or lightly reword past-paper ques
 | [references/quality-checklist.md](references/quality-checklist.md) | The final pre-delivery checklist, including the mandatory Python verification pass |
 | [references/spec-topic-index.md](references/spec-topic-index.md) | Specification codes, paper structure, Higher-only boundaries, and AQA 8464 required practicals |
 | [references/differentiation-and-send.md](references/differentiation-and-send.md) | Support, Core, and Stretch versions, including a 3-tier pack and SEND scaffolding |
-| [references/svg-diagrams.md](references/svg-diagrams.md) | Print-sharp black-and-white inline SVG diagrams |
+| [references/svg-diagrams.md](references/svg-diagrams.md) | Print-sharp black-and-white inline SVG diagrams, including `scripts/plot_svg.py` |
+| [references/gcse-formula-and-data-sheets.md](references/gcse-formula-and-data-sheets.md) | Physics equations to recall vs given, Maths formulae by tier, and Chemistry ions, gas tests, flame tests, and relative atomic masses |
 
 Worked examples to copy the format from:
 
 - [examples/maths-higher-quadratics/worksheet.md](examples/maths-higher-quadratics/worksheet.md) and [mark-scheme.md](examples/maths-higher-quadratics/mark-scheme.md)
 - [examples/science-combined-osmosis/worksheet.md](examples/science-combined-osmosis/worksheet.md) and [mark-scheme.md](examples/science-combined-osmosis/mark-scheme.md)
 - [examples/english-language-unseen-analysis/worksheet.md](examples/english-language-unseen-analysis/worksheet.md) and [mark-scheme.md](examples/english-language-unseen-analysis/mark-scheme.md)
+- [examples/physics-higher-energy-electricity/worksheet.md](examples/physics-higher-energy-electricity/worksheet.md) and [mark-scheme.md](examples/physics-higher-energy-electricity/mark-scheme.md)
+- [examples/chemistry-higher-quantitative/worksheet.md](examples/chemistry-higher-quantitative/worksheet.md) and [mark-scheme.md](examples/chemistry-higher-quantitative/mark-scheme.md)
+- [examples/computer-science-ocr-j277-algorithms/worksheet.md](examples/computer-science-ocr-j277-algorithms/worksheet.md) and [mark-scheme.md](examples/computer-science-ocr-j277-algorithms/mark-scheme.md)
 
 ## Workflow
 
@@ -72,6 +85,8 @@ Rough mark split: about 25–35% warm-up, 40–50% core, 20–30% exam-style and
 - Give data in tables with units in the headings. If a figure is needed, use a black-and-white inline SVG from [references/svg-diagrams.md](references/svg-diagrams.md), or describe it fully in words. Never refer to a figure that is not there.
 - For Support versions, add a worked example, a reminder box, chunked parts, and sentence starters where they help. For Stretch versions, use unseen multi-step problems, proof, or error-spotting, without crossing the tier boundary.
 - Keep numbers realistic and suitable for the calculator policy. On non-calculator sheets, choose values that give exact or simple answers.
+- Before using a formula, check [references/gcse-formula-and-data-sheets.md](references/gcse-formula-and-data-sheets.md). Do not assume students must recall an equation that the exam gives them, and do not print a formula that students are expected to recall unless the brief asks for a scaffold. Physics equation sheets vary by exam year, so check the current-year exam-board notice when the brief depends on it.
+- For a coordinate grid, plotted graph, bar chart, or right-angled triangle, prefer `scripts/plot_svg.py` so the diagram is mathematically exact. See [references/svg-diagrams.md](references/svg-diagrams.md).
 - Use British English spelling and conventions throughout: analyse, summarise, colour, metres, standardise, practise (verb), practice (noun), labelled, modelled. Use UK units and contexts.
 - Do not reveal answers in the question text, hints, tables, or file names of the student sheet.
 
@@ -98,7 +113,7 @@ Do all of these before delivering. Fix any failure and check again.
 3. **Tier boundary audit:** on Foundation sheets, confirm no Higher-only content appears (for example, in Maths: completing the square, the quadratic formula, sine and cosine rules, circle theorems, conditional probability, histograms with unequal class widths, functions notation, iteration). On Higher sheets, confirm the stretch reaches grades 7–9.
 4. **Command word and demand check:** each command word matches what the mark scheme rewards.
 5. **Answer-leak check:** the student sheet contains no answers, worked solutions, or mark-scheme notes.
-6. **Board and originality check:** content fits the named board and tier; every question and passage is original.
+6. **Board and originality check:** content fits the named board and tier; every question and passage is original. For English Literature and History, confirm the quote and primary-source rule: supplied extracts are verbatim, and any other passage is labelled as original or left as a teacher placeholder.
 7. **Language check:** British English spelling, clear wording, unambiguous questions, accessible layout.
 
 Finish with a short note listing the brief assumptions and confirming the gate checks passed. If any check could not be done, say which one.
@@ -112,6 +127,16 @@ python3 scripts/render_html.py <worksheet.md> --mark-scheme <mark-scheme.md> --o
 ```
 
 The renderer is standard-library Python. It produces a self-contained A4 page with an exam header, right-aligned mark boxes, working lines, and inline SVG diagrams. The teacher mark scheme starts on a new printed page. Open the HTML in a browser and print to PDF if a PDF is needed.
+
+Generate an exact diagram before rendering when the worksheet needs one:
+
+```sh
+python3 scripts/plot_svg.py triangle --sides "8 cm,6 cm,x" --angle-at base --angle-label x
+python3 scripts/plot_svg.py grid --quadratic 1,-2,-3
+python3 scripts/plot_svg.py bar --labels "Mon,Tue,Wed" --values 3,7,5 --xlabel Day --ylabel Count
+```
+
+Paste the SVG into the Markdown worksheet. Use `python3 scripts/plot_svg.py <subcommand> --help` for the options.
 
 ## Output checklist
 

@@ -48,6 +48,14 @@ Run this checklist before delivering any worksheet. It is the detailed form of t
 
 - [ ] All questions, passages, sources, and scenarios are original, not copied or lightly reworded from board materials.
 - [ ] Factual content (science, history, geography, business) is accurate.
+- [ ] Formulae match [gcse-formula-and-data-sheets.md](gcse-formula-and-data-sheets.md): recall vs given, Higher-only, and separate-science-only boundaries.
+
+### Quote and primary-source rule (English Literature and History)
+
+- [ ] If the user supplied an extract or quotation, it is used verbatim.
+- [ ] If no extract was supplied, the worksheet uses a clearly labelled original unseen passage or practice extract, or a placeholder such as `[Teacher: insert chosen extract from Act X Scene Y here]`.
+- [ ] No quotation is presented as a real set-text line or historical source from memory.
+- [ ] No fabricated "real" historical quotation appears.
 - [ ] Board-specific terms are correct (for example required practical vs core practical).
 
 ## 8. Clarity and accessibility

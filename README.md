@@ -14,7 +14,9 @@ A portable AI agent skill for generating exam-grade UK GCSE worksheets and separ
 - Checks specification codes and Higher-only boundaries with a public spec-structure index.
 - Requires a Python (`python3`) verification pass for Maths and Science calculations, equations, percentage changes, unit conversions, and mark totals.
 - Can produce Support, Core, and Stretch versions, or a 3-tier pack, on the same topic.
-- Can include print-sharp inline SVG exam diagrams.
+- Can include print-sharp inline SVG exam diagrams, including exact triangles, grids, plotted graphs, and bar charts from `scripts/plot_svg.py`.
+- Uses a formula and data reference so recall, given, Higher-only, and separate-science boundaries are not mixed up.
+- Follows a zero-hallucination quote rule for English Literature set texts and History primary sources.
 - Can render a worksheet and its mark scheme as print-ready A4 HTML with `scripts/render_html.py`.
 
 ## Subjects and boards
@@ -41,16 +43,23 @@ gcse-worksheet-skill/
 │   ├── quality-checklist.md
 │   ├── spec-topic-index.md
 │   ├── differentiation-and-send.md
-│   └── svg-diagrams.md
+│   ├── svg-diagrams.md
+│   └── gcse-formula-and-data-sheets.md
 ├── examples/                 # original worked worksheets with separate mark schemes
 │   ├── maths-higher-quadratics/
 │   ├── science-combined-osmosis/
-│   └── english-language-unseen-analysis/
+│   ├── english-language-unseen-analysis/
+│   ├── physics-higher-energy-electricity/
+│   ├── chemistry-higher-quantitative/
+│   └── computer-science-ocr-j277-algorithms/
 ├── scripts/
 │   ├── install.sh
 │   ├── install.ps1
 │   ├── render_html.py
+│   ├── plot_svg.py
 │   └── verify.sh
+├── docs/
+│   └── preview-a4.png
 ├── README.md
 ├── AGENTS.md
 ├── llms.txt
@@ -83,9 +92,9 @@ powershell -ExecutionPolicy Bypass -File scripts/install.ps1 -Target claude
 powershell -ExecutionPolicy Bypass -File scripts/install.ps1 -Target ./my-skills -DryRun
 ```
 
-The installer copies `SKILL.md`, `references/`, `examples/`, and `scripts/render_html.py` into `<target>/gcse-worksheet-skill/`. If that folder already exists, it is replaced with the version from this repository. The installer refuses to install into this repository itself and refuses to replace a symbolic link. Run `sh scripts/install.sh --help` for all options.
+The installer copies `SKILL.md`, `references/`, `examples/`, `scripts/render_html.py`, and `scripts/plot_svg.py` into `<target>/gcse-worksheet-skill/`. If that folder already exists, it is replaced with the version from this repository. The installer refuses to install into this repository itself and refuses to replace a symbolic link. Run `sh scripts/install.sh --help` for all options.
 
-You can also copy `SKILL.md`, `references/`, `examples/`, and `scripts/render_html.py` by hand into a folder named `gcse-worksheet-skill` inside your agent's skills directory.
+You can also copy `SKILL.md`, `references/`, `examples/`, `scripts/render_html.py`, and `scripts/plot_svg.py` by hand into a folder named `gcse-worksheet-skill` inside your agent's skills directory.
 
 ## Printable A4 HTML
 
@@ -97,6 +106,12 @@ python3 scripts/render_html.py examples/science-combined-osmosis/worksheet.md --
 
 The HTML uses A4 page size, an exam header with Name, Date, Tier, Time allowed, and Total marks, right-aligned mark boxes, and dotted answer lines. If a mark scheme is included, it starts on a new printed page. Inline SVG diagrams are kept. Open the HTML in a browser and use the browser's print command to save a PDF.
 
+## A4 preview
+
+Page 1 of the Maths Higher quadratics paper, rendered with `scripts/render_html.py` and printed to PDF with headless Chrome:
+
+![A4 preview of the Maths Higher quadratics worksheet](docs/preview-a4.png)
+
 ## Examples
 
 | Example | Worksheet | Mark scheme |
@@ -104,6 +119,9 @@ The HTML uses A4 page size, an exam header with Name, Date, Tier, Time allowed, 
 | AQA-style Higher tier Maths, quadratics, 25 marks, 30 minutes, non-calculator | [worksheet.md](examples/maths-higher-quadratics/worksheet.md) | [mark-scheme.md](examples/maths-higher-quadratics/mark-scheme.md) |
 | AQA-style Combined Science Biology, osmosis, Foundation/Higher crossover, 20 marks, with a required practical calculation and a 6-mark question | [worksheet.md](examples/science-combined-osmosis/worksheet.md) | [mark-scheme.md](examples/science-combined-osmosis/mark-scheme.md) |
 | AQA-style English Language unseen fiction analysis, 28 marks, AO1, AO2, and AO4 | [worksheet.md](examples/english-language-unseen-analysis/worksheet.md) | [mark-scheme.md](examples/english-language-unseen-analysis/mark-scheme.md) |
+| AQA-style Physics Higher tier, energy and electricity, 25 marks, 30 minutes, calculator allowed, with an exact I–V graph | [worksheet.md](examples/physics-higher-energy-electricity/worksheet.md) | [mark-scheme.md](examples/physics-higher-energy-electricity/mark-scheme.md) |
+| AQA-style separate Chemistry Higher tier, quantitative chemistry, 22 marks, 25 minutes, calculator allowed | [worksheet.md](examples/chemistry-higher-quantitative/worksheet.md) | [mark-scheme.md](examples/chemistry-higher-quantitative/mark-scheme.md) |
+| OCR J277-style Computer Science, algorithms and programming, 24 marks, 30 minutes, non-calculator | [worksheet.md](examples/computer-science-ocr-j277-algorithms/worksheet.md) | [mark-scheme.md](examples/computer-science-ocr-j277-algorithms/mark-scheme.md) |
 
 All questions and the English passage are original. No past-paper text is reproduced.
 
@@ -112,7 +130,7 @@ All questions and the English passage are original. No past-paper text is reprod
 - To install: a POSIX shell (`sh`, for example `dash` or `bash`) for `scripts/install.sh`, or Windows PowerShell for `scripts/install.ps1`.
 - To use the skill: an AI agent that reads `SKILL.md` skill folders.
 - `git` to clone this repository (or download it as an archive).
-- `python3` is needed for `scripts/render_html.py`, and for the numerical and renderer checks in `scripts/verify.sh`.
+- `python3` is needed for `scripts/render_html.py` and `scripts/plot_svg.py`, and for the numerical and renderer checks in `scripts/verify.sh`.
 
 ## Verifying
 
@@ -122,7 +140,7 @@ From the repository root:
 sh scripts/verify.sh
 ```
 
-The script checks the `SKILL.md` frontmatter, resolves relative Markdown links in `SKILL.md`, `README.md`, `AGENTS.md`, `llms.txt`, `references/`, and `examples/`, checks that every example worksheet has a paired mark scheme with the same total marks and that question marks add up to that total, recomputes the numerical answers when `python3` is available, compiles `scripts/render_html.py`, renders all three example papers to HTML in a temporary directory, and tests `scripts/install.sh` syntax, `--dry-run`, and installation into a temporary directory.
+The script checks the `SKILL.md` frontmatter, resolves relative Markdown links in `SKILL.md`, `README.md`, `AGENTS.md`, `llms.txt`, `references/`, and `examples/`, checks that every example worksheet has a paired mark scheme with the same total marks and that question marks add up to that total, recomputes the numerical answers when `python3` is available, compiles `scripts/render_html.py`, renders all six example papers to HTML, compiles and runs `scripts/plot_svg.py` in a temporary directory, and tests `scripts/install.sh` syntax, `--dry-run`, and installation into a temporary directory.
 
 CI runs `sh scripts/verify.sh` on every push and pull request to `main` (see [`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
 

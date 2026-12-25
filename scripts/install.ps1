@@ -40,7 +40,7 @@ Options:
   -Help                  Show this help and exit.
 
 The skill is installed as <target>/gcse-worksheet-skill/, containing SKILL.md,
-references/, examples/, and scripts/render_html.py. If that folder already exists, it is replaced with
+references/, examples/, scripts/render_html.py, and scripts/plot_svg.py. If that folder already exists, it is replaced with
 the version from this repository.
 "@
 }
@@ -126,6 +126,12 @@ if (Test-Path -LiteralPath $Renderer -PathType Leaf) {
   $DestScripts = Join-Path $Dest 'scripts'
   New-Item -ItemType Directory -Force -Path $DestScripts | Out-Null
   Copy-Item -LiteralPath $Renderer -Destination $DestScripts -Force
+}
+$Plotter = Join-Path $RepoRoot 'scripts/plot_svg.py'
+if (Test-Path -LiteralPath $Plotter -PathType Leaf) {
+  $DestScripts = Join-Path $Dest 'scripts'
+  New-Item -ItemType Directory -Force -Path $DestScripts | Out-Null
+  Copy-Item -LiteralPath $Plotter -Destination $DestScripts -Force
 }
 if (-not (Test-Path -LiteralPath (Join-Path $Dest 'SKILL.md') -PathType Leaf)) {
   Stop-WithError "installed copy is missing SKILL.md: $Dest"

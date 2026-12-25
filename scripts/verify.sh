@@ -38,7 +38,7 @@ echo "== Required files =="
 for req in README.md AGENTS.md llms.txt LICENSE .gitignore scripts/install.sh scripts/install.ps1 scripts/verify.sh .github/workflows/ci.yml \
   references/exam-boards-and-tiering.md references/command-words.md references/subject-blueprints.md \
   references/mark-scheme-standards.md references/printable-templates.md references/quality-checklist.md \
-  references/spec-topic-index.md references/differentiation-and-send.md references/svg-diagrams.md scripts/render_html.py; do
+  references/spec-topic-index.md references/differentiation-and-send.md references/svg-diagrams.md   references/gcse-formula-and-data-sheets.md scripts/render_html.py scripts/plot_svg.py; do
   if [ -s "$req" ]; then ok "$req present"; else bad "$req missing or empty"; fi
 done
 
@@ -127,7 +127,23 @@ for ms in examples/*/mark-scheme.md; do
   dir=$(dirname "$ms")
   [ -f "$dir/worksheet.md" ] || bad "$ms has no paired worksheet.md"
 done
-if [ "$example_count" -ge 3 ]; then ok "$example_count example worksheet(s) found"; else bad "expected at least 3 example worksheets, found $example_count"; fi
+if [ "$example_count" -ge 6 ]; then ok "$example_count example worksheet(s) found"; else bad "expected at least 6 example worksheets, found $example_count"; fi
+for ex in maths-higher-quadratics science-combined-osmosis english-language-unseen-analysis   physics-higher-energy-electricity chemistry-higher-quantitative computer-science-ocr-j277-algorithms; do
+  if [ -s "examples/$ex/worksheet.md" ] && [ -s "examples/$ex/mark-scheme.md" ]; then
+    ok "examples/$ex pair present"
+  else
+    bad "examples/$ex pair missing"
+  fi
+done
+if [ -s docs/preview-a4.png ]; then
+  if python3 -c 'import pathlib,sys; b=pathlib.Path("docs/preview-a4.png").read_bytes(); sys.exit(0 if b.startswith(b"\x89PNG\r\n\x1a\n") else 1)' 2>/dev/null || head -c 8 docs/preview-a4.png | grep -q 'PNG'; then
+    ok "docs/preview-a4.png is a PNG"
+  else
+    bad "docs/preview-a4.png is not a PNG"
+  fi
+else
+  bad "docs/preview-a4.png missing or empty"
+fi
 
 echo "== Numerical answers =="
 if command -v python3 >/dev/null 2>&1; then
@@ -168,6 +184,82 @@ sci_ms = pathlib.Path("examples/science-combined-osmosis/mark-scheme.md").read_t
 for needle in ["x² + 8x + 15", "(x + 3)(x + 4)", "x = 0 or x = 5", "x = 2 or x = 5", "b = −7", "Other solution x = 4", "−3 ± √7", "x = 3 **A1**", "p = −6 and q = 5"]:
     if needle not in maths_ms:
         errors.append(f"maths mark scheme missing expected result: {needle}")
+phys_ms = pathlib.Path("examples/physics-higher-energy-electricity/mark-scheme.md").read_text(encoding="utf-8")
+chem_ms = pathlib.Path("examples/chemistry-higher-quantitative/mark-scheme.md").read_text(encoding="utf-8")
+cs_ms = pathlib.Path("examples/computer-science-ocr-j277-algorithms/mark-scheme.md").read_text(encoding="utf-8")
+phys_ws = pathlib.Path("examples/physics-higher-energy-electricity/worksheet.md").read_text(encoding="utf-8")
+
+expect("physics Ek", Fraction(1, 2) * 60 * 8 ** 2, 1920)
+expect("physics efficiency", Fraction(3500, 5000) * 100, 70)
+expect("physics V", Fraction("0.50") * 12, 6)
+expect("physics P", Fraction("0.50") ** 2 * 12, 3)
+expect("physics I", Fraction(46, 230), Fraction(1, 5))
+expect("physics E joules", 2000 * 300, 600000)
+expect("physics E kJ", Fraction(2000 * 300, 1000), 600)
+expect("physics resistance from graph", Fraction(5, 1) / 1, 5)
+
+expect("chem CaCO3", 40 + 12 + 3 * 16, 100)
+expect("chem Mg(OH)2", 24 + 2 * (16 + 1), 58)
+expect("chem CO2 moles", Fraction(11, 44), Fraction(1, 4))
+expect("chem NaCl mass", Fraction(1, 2) * (23 + Fraction("35.5")), Fraction("29.25"))
+expect("chem MgCl2", Fraction(6, 24) * (24 + 2 * Fraction("35.5")), Fraction("23.75"))
+expect("chem Mg moles", Fraction("4.8") / 24, Fraction(1, 5))
+expect("chem O2 moles", Fraction(4, 32), Fraction(1, 8))
+expect("chem O2 needed", Fraction("4.8") / 24 / 2 * 32, Fraction("3.2"))
+expect("chem MgO", Fraction("4.8") / 24 * 40, 8)
+expect("chem concentration", Fraction(15) / Fraction(250, 1000), 60)
+expect("chem yield", Fraction(20, 25) * 100, 80)
+expect("chem percent oxygen", Fraction(48, 100) * 100, 48)
+
+expect("marks physics", sum([1, 2, 3, 2, 2, 3, 3, 3, 6]), 25)
+expect("marks chemistry", sum([2, 2, 2, 2, 3, 2, 2, 3, 2, 2]), 22)
+expect("marks computer science", sum([2, 3, 2, 2, 2, 6, 5, 2]), 24)
+
+data = [6, 3, 8, 5, 10]
+total = 0
+count = 0
+trace = []
+for i in range(0, 5):
+    number = data[i]
+    if number % 2 == 0:
+        total += number
+        count += 1
+    trace.append((i, number, total, count))
+mean = Fraction(total, count)
+expect("trace rows", trace, [(0, 6, 6, 1), (1, 3, 6, 1), (2, 8, 14, 2), (3, 5, 14, 2), (4, 10, 24, 3)])
+expect("trace mean", mean, 8)
+
+def merge(left, right):
+    out = []
+    i = j = 0
+    while i < len(left) and j < len(right):
+        if left[i] <= right[j]:
+            out.append(left[i]); i += 1
+        else:
+            out.append(right[j]); j += 1
+    return out + left[i:] + right[j:]
+
+def merge_sort(xs):
+    if len(xs) <= 1:
+        return xs
+    mid = len(xs) // 2
+    return merge(merge_sort(xs[:mid]), merge_sort(xs[mid:]))
+
+expect("merge sort", merge_sort([9, 4, 7, 2]), [2, 4, 7, 9])
+expect("merge pairs", (merge_sort([9, 4]), merge_sort([7, 2])), ([4, 9], [2, 7]))
+
+for needle in ["E_k = 1920 J", "efficiency = 0.70", "V = 6.0 V", "P = 3.0 W", "I = 0.20 A", "600 000 J = 600 kJ", "resistance is 5.0"]:
+    if needle not in phys_ms:
+        errors.append(f"physics mark scheme missing expected result: {needle}")
+if "<svg" not in phys_ws or "</svg>" not in phys_ws:
+    errors.append("physics worksheet is missing the inline I-V SVG")
+for needle in ["M_r = 100", "M_r = 58", "n = 0.25 mol", "29.25 g", "23.75 g", "magnesium is limiting", "8.0 g", "60 g/dm³", "80%", "48%"]:
+    if needle not in chem_ms:
+        errors.append(f"chemistry mark scheme missing expected result: {needle}")
+for needle in ["(2, 4, 7, 9)", "mean` = 8", "output = 8"]:
+    if needle not in cs_ms:
+        errors.append(f"computer science mark scheme missing expected result: {needle}")
+
 for needle in ["= 10 (%)", "0.42 mol/dm³"]:
     if needle not in sci_ms:
         errors.append(f"science mark scheme missing expected result: {needle}")
@@ -176,7 +268,7 @@ if errors:
     for e in errors:
         print("  " + e)
     sys.exit(1)
-print("  recomputed maths and science answers match the mark schemes")
+print("  recomputed maths, science, physics, chemistry, and computer science answers match the mark schemes")
 PY
   then ok "numerical answers recomputed with python3"; else bad "numerical answer check failed"; fi
 else
@@ -241,10 +333,48 @@ if command -v python3 >/dev/null 2>&1; then
     fi
     if grep -q 'class="marks"' "$out"; then ok "$name: mark boxes present"; else bad "$name: mark boxes missing"; fi
   done
-  if [ "$rendered" -ge 3 ]; then ok "rendered $rendered example paper(s) to HTML"; else bad "expected to render 3 example papers, rendered $rendered"; fi
+  if [ "$rendered" -ge 6 ]; then ok "rendered $rendered example paper(s) to HTML"; else bad "expected to render 6 example papers, rendered $rendered"; fi
   if [ "$svg_seen" -ge 1 ]; then ok "SVG passthrough checked"; else bad "no example SVG was preserved"; fi
 else
   bad "python3 not found; renderer checks could not run"
+fi
+
+echo "== SVG plot helper =="
+if command -v python3 >/dev/null 2>&1; then
+  if [ -x scripts/plot_svg.py ]; then ok "scripts/plot_svg.py is executable"; else bad "scripts/plot_svg.py is not executable"; fi
+  if python3 -m py_compile scripts/plot_svg.py; then ok "python3 -m py_compile scripts/plot_svg.py"; else bad "scripts/plot_svg.py failed to compile"; fi
+  if python3 scripts/plot_svg.py --help >/dev/null; then ok "plot_svg.py --help"; else bad "plot_svg.py --help failed"; fi
+  for sub in triangle grid bar; do
+    if python3 scripts/plot_svg.py "$sub" --help >/dev/null; then ok "plot_svg.py $sub --help"; else bad "plot_svg.py $sub --help failed"; fi
+  done
+  if python3 scripts/plot_svg.py triangle --sides "8 cm,6 cm,x" --angle-at base --angle-label x --out "$tmp/triangle.svg" \
+    && python3 scripts/plot_svg.py grid --xmin 0 --xmax 6 --ymin 0 --ymax 1.2 --ystep 0.2 --points "0,0;1,0.2;2,0.4;3,0.6;4,0.8;5,1.0" --connect --out "$tmp/grid.svg" \
+    && python3 scripts/plot_svg.py grid --quadratic 1,-2,-3 --out "$tmp/quad.svg" \
+    && python3 scripts/plot_svg.py bar --labels "Mon,Tue,Wed" --values 3,7,5 --xlabel Day --ylabel Count --out "$tmp/bar.svg"; then
+    ok "plot_svg.py triangle, grid, and bar ran"
+  else
+    bad "plot_svg.py failed to generate a diagram"
+  fi
+  for svg in triangle grid quad bar; do
+    if [ -s "$tmp/$svg.svg" ] && grep -q '<svg' "$tmp/$svg.svg" && grep -q '</svg>' "$tmp/$svg.svg" && grep -q 'viewBox=' "$tmp/$svg.svg"; then
+      ok "$svg.svg is an SVG with a viewBox"
+    else
+      bad "$svg.svg is not a valid SVG"
+    fi
+  done
+  if grep -q 'Diagram NOT accurately drawn' "$tmp/triangle.svg"; then ok "triangle caption present"; else bad "triangle caption missing"; fi
+  if python3 scripts/plot_svg.py triangle --out "../outside.svg" >/dev/null 2>&1; then
+    bad "plot_svg.py accepted an output path containing '..'"
+  else
+    ok "plot_svg.py refused an output path containing '..'"
+  fi
+  if python3 scripts/plot_svg.py triangle --out '' >/dev/null 2>&1; then
+    bad "plot_svg.py accepted an empty output path"
+  else
+    ok "plot_svg.py refused an empty output path"
+  fi
+else
+  bad "python3 not found; plot_svg.py checks could not run"
 fi
 
 echo "== Installer =="
@@ -259,7 +389,7 @@ fi
 
 inst="$tmp/install-target"
 if sh scripts/install.sh --target "$inst" >/dev/null; then
-  if [ -f "$inst/gcse-worksheet-skill/SKILL.md" ] && [ -d "$inst/gcse-worksheet-skill/references" ] && [ -d "$inst/gcse-worksheet-skill/examples" ] && [ -f "$inst/gcse-worksheet-skill/scripts/render_html.py" ]; then
+  if [ -f "$inst/gcse-worksheet-skill/SKILL.md" ] && [ -d "$inst/gcse-worksheet-skill/references" ] && [ -d "$inst/gcse-worksheet-skill/examples" ] && [ -f "$inst/gcse-worksheet-skill/scripts/render_html.py" ] && [ -f "$inst/gcse-worksheet-skill/scripts/plot_svg.py" ]; then
     ok "install into temporary directory"
   else
     bad "installed copy is incomplete"
