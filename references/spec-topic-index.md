@@ -151,7 +151,7 @@ Untiered. Two written papers, each 1 hour 30 minutes and 80 marks (50%).
 
 Students must also have the opportunity to undertake programming tasks during the course. On worksheets, trace algorithms step by step, and state the programming language or pseudocode style if code is required.
 
-## History, Geography, and Business
+## History, Geography, Business, and Religious Studies
 
 These subjects are untiered.
 
@@ -191,6 +191,21 @@ Each paper is 90 marks, with Section A 35 marks, Section B 30 marks and Section 
 | Paper 2 | Influences of marketing and finance on business activity | Business in the real world, influences on business, marketing, finance. 90 marks |
 
 Each paper includes multiple-choice and short-answer questions, then case-study or data-response questions. Use an original short business scenario rather than a real past-paper case study.
+
+### AQA Religious Studies A 8062
+
+Religious Studies is untiered.
+
+| Component | Title | Structure |
+| --- | --- | --- |
+| Component 1 | The study of religions: beliefs, teachings and practices | Two religions. Each religion is assessed on beliefs and teachings, and on practices |
+| Component 2 | Thematic studies | Four themes chosen from: Relationships and families; Religion and life; The existence of God and revelation; Religion, peace and conflict; Religion, crime and punishment; Religion, human rights and social justice |
+
+Each thematic question follows the same pattern: 1 mark multiple choice, 2 marks "Give two", 4 marks "Explain two contrasting beliefs", 5 marks "Explain two religious beliefs" with a reference to sacred writings or another source of religious teaching, and 12 marks "Evaluate this statement", plus 3 SPaG marks. One theme is therefore 27 marks.
+
+### Pearson Edexcel Religious Studies B 1RB0
+
+Religious Studies is untiered. Papers are organised by area of study and by the religion option chosen by the centre. Short questions lead into explanation and a 12-mark evaluation of a statement. Use the religion and option named by the user. Do not invent specification wording.
 
 ## Foundation checklist
 

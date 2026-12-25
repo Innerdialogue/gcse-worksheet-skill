@@ -146,3 +146,29 @@ Use the blueprint for the requested subject. Each one lists a sensible worksheet
 - Calculations that do not match the data in the case study.
 - Generic answers in the mark scheme that ignore the scenario. Application marks need the context.
 - Recommendations without justification.
+
+## GCSE Religious Studies
+
+**Specifications:** AQA Religious Studies A 8062 and Pearson Edexcel Religious Studies B 1RB0. Religious Studies is untiered.
+
+**AQA 8062 theme structure (one theme, 27 marks):**
+
+1. **[1 mark]** multiple choice: choose one correct belief or term.
+2. **[2 marks]** "Give two..." short beliefs or points.
+3. **[4 marks]** "Explain two contrasting beliefs..." in contemporary British society, referring to the main religious tradition of Great Britain and one or more other religious traditions.
+4. **[5 marks]** "Explain two religious beliefs..." and refer to sacred writings or another source of religious teaching and belief.
+5. **[12 marks]** "Evaluate this statement..." with arguments for and against, reference to religious teaching, and a justified conclusion, plus **[3 marks]** for spelling, punctuation, grammar, and specialist terminology.
+
+**Edexcel 1RB0:** use the option the user names. Questions commonly move from short outline and explanation items to a 12-mark evaluation of a statement, with SPaG where that paper awards it. Do not mix AQA mark allocations into an Edexcel paper unless the user asks for a board-neutral sheet.
+
+**Evaluation essays:** keep the statement balanced. The mark scheme should credit a supported argument for the statement and a supported argument for a different point of view, then a justified conclusion. Do not write a mark scheme that rewards only agreement.
+
+**Sacred texts:** follow the zero-hallucination rule. Do not quote scripture from memory. Use a user-supplied verified quotation verbatim, refer to a teaching in the student's own words, or leave `[Teacher: insert verified sacred-text quotation here]`.
+
+**Traps:**
+
+- Changing the 1/2/4/5/12 + 3 SPaG pattern when the brief asks for AQA 8062 theme style.
+- One-sided evaluation mark schemes.
+- Invented scripture presented as a real quotation.
+- Treating Religious Studies as tiered.
+

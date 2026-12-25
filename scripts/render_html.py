@@ -3,13 +3,19 @@
 
 Usage:
   python3 scripts/render_html.py <worksheet.md> [--mark-scheme <mark-scheme.md>] --out <paper.html>
+  python3 scripts/render_html.py <worksheet.md> --mark-scheme <mark-scheme.md> --out <paper.html> --pdf <paper.pdf>
+  python3 scripts/render_html.py <worksheet.md> --mark-scheme <mark-scheme.md> --out <paper.html> --accessible
+  python3 scripts/render_html.py <worksheet.md> --mark-scheme <mark-scheme.md> --out <revision.html> --interactive
 
 Standard library only. Inline <svg>...</svg> blocks are passed through.
+--pdf uses headless Chrome/Chromium or WeasyPrint when one of them is installed.
 """
 
 from __future__ import annotations
 
 import argparse
+import shutil
+import subprocess
 import html
 import re
 import sys
@@ -408,11 +414,152 @@ code { font-family: "Courier New", Courier, monospace; font-size: 0.95em; }
 """
 
 
-def page(worksheet_src: str, mark_scheme_src: str | None) -> str:
+ACCESSIBLE_CSS = """
+body.accessible { font-family: Arial, Verdana, sans-serif; font-size: 12.5pt; line-height: 1.65; letter-spacing: 0.02em; word-spacing: 0.12em; text-align: left; background: #fdfaf2; color: #1a1a1a; }
+body.accessible p, body.accessible li, body.accessible td, body.accessible th, body.accessible h1, body.accessible h2, body.accessible h3, body.accessible .num-body { text-align: left; }
+body.accessible table.header-box th, body.accessible table.header-box td, body.accessible table.data th, body.accessible table.data td { padding: 7px 10px; }
+body.accessible .marks { float: none; display: inline-block; margin-left: 0.6em; border-width: 1px; }
+body.accessible .answer-line { border-bottom: 1px solid #444; height: 1.8em; margin: 4px 0 8px; }
+body.accessible .working-space { height: 2em; }
+@media print {
+  body.accessible { background: #fff; color: #000; }
+  body.accessible .answer-line { border-bottom-color: #000; }
+}
+"""
+
+INTERACTIVE_CSS = """
+body.interactive .student-answer { display: block; width: 100%; min-height: 6.5em; margin: 8px 0 10px; padding: 8px 10px; border: 1px solid #444; font: inherit; line-height: 1.5; resize: vertical; background: #fff; text-align: left; }
+body.interactive details.reveal-ms { border: 1px solid #444; margin: 6px 0 16px; padding: 6px 10px; background: #fff; }
+body.interactive details.reveal-ms > summary { cursor: pointer; font-weight: 700; }
+body.interactive .revision-note { border: 1px solid #444; padding: 6px 10px; margin: 0 0 14px; }
+body.interactive .answer-line, body.interactive .working-space { display: none; }
+"""
+
+QUESTION_START_RE = re.compile(r"^\*\*(\d+)\.\*\*")
+MS_QUESTION_START_RE = re.compile(r"^\*\*(\d+)(?:\.|\s)")
+
+
+def split_questions(source: str, start_re: re.Pattern[str]) -> tuple[str, list[tuple[str, str]]]:
+    """Split Markdown into a preamble and (question number, chunk) pairs."""
+    lines = source.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+    preamble: list[str] = []
+    chunks: list[tuple[str, list[str]]] = []
+    current: list[str] | None = None
+    for line in lines:
+        match = start_re.match(line.strip())
+        if match:
+            current = [line]
+            chunks.append((match.group(1), current))
+            continue
+        if current is None:
+            preamble.append(line)
+        else:
+            current.append(line)
+    return "\n".join(preamble), [(num, "\n".join(chunk)) for num, chunk in chunks]
+
+
+def detach_trailing_sections(chunk: str) -> tuple[str, str]:
+    """Move a later section heading out of the question that precedes it."""
+    lines = chunk.split("\n")
+    for i, line in enumerate(lines):
+        if i > 0 and line.startswith("## "):
+            return "\n".join(lines[:i]).rstrip(), "\n".join(lines[i:]).strip()
+    return chunk, ""
+
+
+def group_mark_scheme(source: str) -> tuple[dict[str, str], str]:
+    """Group mark-scheme chunks by question number. A trailing summary stays separate."""
+    _preamble, chunks = split_questions(source, MS_QUESTION_START_RE)
+    grouped: dict[str, list[str]] = {}
+    order: list[str] = []
+    trailing = ""
+    for num, chunk in chunks:
+        summary_at = re.search(r"(?m)^##\s+Mark summary\s*$", chunk)
+        if summary_at:
+            trailing = chunk[summary_at.start():]
+            chunk = chunk[:summary_at.start()]
+        chunk, _section = detach_trailing_sections(chunk)
+        if num not in grouped:
+            grouped[num] = []
+            order.append(num)
+        if chunk.strip():
+            grouped[num].append(chunk.strip())
+    return {num: "\n\n".join(grouped[num]) for num in order}, trailing
+
+
+def interactive_body(worksheet_src: str, mark_scheme_src: str | None) -> str:
+    preamble, questions = split_questions(worksheet_src, QUESTION_START_RE)
+    pre_html = drop_duplicate_front_matter(markdown_to_html(preamble))
+    parts = [
+        '<p class="revision-note">Offline revision mode. Type your answers in the boxes. '
+        "Open <strong>Reveal Mark Scheme</strong> only after you have tried the question.</p>",
+        pre_html,
+    ]
+    schemes: dict[str, str] = {}
+    trailing = ""
+    if mark_scheme_src is not None:
+        schemes, trailing = group_mark_scheme(mark_scheme_src)
+    matched = 0
+    pending_section = ""
+    for num, chunk in questions:
+        chunk = re.sub(r"(?m)^\*\*End of worksheet\..*$", "", chunk)
+        chunk = re.sub(r"(?m)^---\s*$", "", chunk)
+        chunk, next_section = detach_trailing_sections(chunk)
+        if pending_section:
+            parts.append(markdown_to_html(pending_section))
+        pending_section = next_section
+        parts.append(f'<section class="question" id="question-{html.escape(num)}">')
+        parts.append(markdown_to_html(chunk))
+        parts.append(
+            f'<label class="answer-label" for="answer-{html.escape(num)}">Your answer for question {html.escape(num)}</label>'
+        )
+        parts.append(
+            f'<textarea class="student-answer" id="answer-{html.escape(num)}" name="answer-{html.escape(num)}" rows="6"></textarea>'
+        )
+        if num in schemes and schemes[num].strip():
+            matched += 1
+            parts.append('<details class="reveal-ms">')
+            parts.append("<summary>Reveal Mark Scheme</summary>")
+            parts.append(markdown_to_html(schemes[num]))
+            parts.append("</details>")
+        parts.append("</section>")
+    if mark_scheme_src is not None and matched == 0:
+        parts.append('<details class="reveal-ms mark-scheme-drawer">')
+        parts.append("<summary>Reveal Mark Scheme</summary>")
+        parts.append(drop_duplicate_front_matter(markdown_to_html(mark_scheme_src)))
+        parts.append("</details>")
+    elif trailing.strip():
+        parts.append('<details class="reveal-ms">')
+        parts.append("<summary>Reveal Mark Scheme</summary>")
+        parts.append(markdown_to_html(trailing))
+        parts.append("</details>")
+    return "\n".join(parts)
+
+
+def page(
+    worksheet_src: str,
+    mark_scheme_src: str | None,
+    accessible: bool = False,
+    interactive: bool = False,
+) -> str:
     ws_meta = extract_meta(worksheet_src)
-    ws_html = markdown_to_html(worksheet_src)
-    # The generated header already contains the title and the name/date line.
-    ws_html = drop_duplicate_front_matter(ws_html)
+    if interactive:
+        ws_html = interactive_body(worksheet_src, mark_scheme_src)
+    else:
+        ws_html = markdown_to_html(worksheet_src)
+        # The generated header already contains the title and the name/date line.
+        ws_html = drop_duplicate_front_matter(ws_html)
+    body_classes = []
+    if accessible:
+        body_classes.append("accessible")
+    if interactive:
+        body_classes.append("interactive")
+    body_attr = f' class="{" ".join(body_classes)}"' if body_classes else ""
+    styles = [CSS]
+    if accessible:
+        styles.append(ACCESSIBLE_CSS)
+    if interactive:
+        styles.append(INTERACTIVE_CSS)
     parts = [
         "<!DOCTYPE html>",
         '<html lang="en-GB">',
@@ -420,16 +567,16 @@ def page(worksheet_src: str, mark_scheme_src: str | None) -> str:
         '<meta charset="utf-8">',
         f"<title>{html.escape(ws_meta.get('title') or 'GCSE worksheet')}</title>",
         "<style>",
-        CSS,
+        "\n".join(styles),
         "</style>",
         "</head>",
-        "<body>",
+        f"<body{body_attr}>",
         '<main class="sheet worksheet">',
         header_box(ws_meta),
         ws_html,
         "</main>",
     ]
-    if mark_scheme_src is not None:
+    if mark_scheme_src is not None and not interactive:
         ms_meta = extract_meta(mark_scheme_src)
         if not ms_meta.get("title"):
             ms_meta["title"] = "Teacher Mark Scheme"
@@ -442,6 +589,79 @@ def page(worksheet_src: str, mark_scheme_src: str | None) -> str:
         ])
     parts.extend(["</body>", "</html>", ""])
     return "\n".join(parts)
+
+
+PDF_MISSING_MESSAGE = (
+    "No PDF engine was found. The HTML file was written. "
+    "Open the HTML file in a browser and press Ctrl+P, then choose Save as PDF."
+)
+
+
+def find_pdf_engine() -> tuple[str, str] | None:
+    for name in ("google-chrome", "chromium", "chromium-browser"):
+        found = shutil.which(name)
+        if found:
+            return ("chrome", found)
+    found = shutil.which("weasyprint")
+    if found:
+        return ("weasyprint", found)
+    return None
+
+
+def check_pdf_output(path_str: str, inputs: list[Path], html_out: Path) -> Path:
+    if path_str is None or not str(path_str).strip():
+        raise RenderError("PDF path is empty")
+    if has_dotdot(path_str):
+        raise RenderError(f"PDF path must not contain '..': {path_str}")
+    path = Path(path_str)
+    if path.exists() and path.is_dir():
+        raise RenderError(f"PDF path is a directory: {path_str}")
+    parent = path.parent if str(path.parent) else Path(".")
+    if not parent.exists() or not parent.is_dir():
+        raise RenderError(f"PDF output directory does not exist: {parent}")
+    resolved = path.resolve()
+    for src in inputs:
+        if resolved == src.resolve():
+            raise RenderError("PDF path must not overwrite an input file")
+    if resolved == html_out.resolve():
+        raise RenderError("PDF path must not overwrite the HTML output")
+    return path
+
+
+def write_pdf(html_path: Path, pdf_path: Path) -> None:
+    engine = find_pdf_engine()
+    if engine is None:
+        print(PDF_MISSING_MESSAGE, file=sys.stderr)
+        raise SystemExit(1)
+    kind, binary = engine
+    html_uri = html_path.resolve().as_uri()
+    pdf_abs = str(pdf_path.resolve())
+    if kind == "chrome":
+        command = [
+            binary,
+            "--headless",
+            "--disable-gpu",
+            "--no-sandbox",
+            f"--print-to-pdf={pdf_abs}",
+            "--no-pdf-header-footer",
+            html_uri,
+        ]
+    else:
+        command = [binary, str(html_path.resolve()), pdf_abs]
+    try:
+        completed = subprocess.run(
+            command,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            check=False,
+            timeout=90,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise RenderError("PDF export failed: the PDF engine took too long") from exc
+    if completed.returncode != 0 or not pdf_path.exists() or pdf_path.stat().st_size == 0:
+        raise RenderError("PDF export failed: the PDF engine did not write a file")
+    if not pdf_path.read_bytes().startswith(b"%PDF-"):
+        raise RenderError("PDF export failed: the output is not a PDF file")
 
 
 def drop_duplicate_front_matter(fragment: str) -> str:
@@ -472,6 +692,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("worksheet", help="student worksheet Markdown file")
     parser.add_argument("--mark-scheme", dest="mark_scheme", help="separate teacher mark scheme Markdown file")
     parser.add_argument("--out", required=True, help="output HTML file")
+    parser.add_argument("--pdf", dest="pdf", help="also write a PDF to this path, using Chrome, Chromium, or WeasyPrint")
+    parser.add_argument("--accessible", action="store_true", help="use the SEND / dyslexia-friendly print theme")
+    parser.add_argument("--interactive", action="store_true", help="write an offline revision page with answer boxes and revealable mark schemes")
     return parser
 
 
@@ -486,10 +709,16 @@ def main(argv: list[str] | None = None) -> int:
             mark_scheme = check_input(args.mark_scheme, "mark scheme")
             inputs.append(mark_scheme)
         out = check_output(args.out, inputs)
+        pdf_path = None
+        if args.pdf is not None:
+            pdf_path = check_pdf_output(args.pdf, inputs, out)
         ws_text = worksheet.read_text(encoding="utf-8")
         ms_text = mark_scheme.read_text(encoding="utf-8") if mark_scheme else None
-        html_text = page(ws_text, ms_text)
+        html_text = page(ws_text, ms_text, accessible=args.accessible, interactive=args.interactive)
         out.write_text(html_text, encoding="utf-8")
+        if pdf_path is not None:
+            write_pdf(out, pdf_path)
+            print(f"wrote {pdf_path}")
     except RenderError as exc:
         die(str(exc))
     except UnicodeDecodeError:

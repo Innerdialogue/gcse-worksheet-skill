@@ -14,11 +14,11 @@ All links below are relative to the repository root, so this index works offline
 
 - [Exam boards, tiering, calculators, and Assessment Objectives](references/exam-boards-and-tiering.md): AQA, Edexcel, and OCR overview, Foundation and Higher boundaries, calculator conventions, and AOs.
 - [Command words](references/command-words.md): UK GCSE command words and what each requires for full marks.
-- [Subject blueprints](references/subject-blueprints.md): Worksheet structures and traps for Maths, the sciences, English, History, Geography, Computer Science, and Business.
+- [Subject blueprints](references/subject-blueprints.md): Worksheet structures and traps for Maths, the sciences, English, History, Geography, Computer Science, Business, and Religious Studies.
 - [Mark scheme standards](references/mark-scheme-standards.md): M1/A1/B1/ft notation, level-of-response rubrics, SPaG marks, and misconception notes.
 - [Printable templates](references/printable-templates.md): Markdown and print-ready A4 HTML/CSS templates.
 - [Quality checklist](references/quality-checklist.md): Pre-delivery verification checklist, including the mandatory Python verification pass for Maths and Science.
-- [Specification-code and Higher-only topic index](references/spec-topic-index.md): Public specification structure for Maths, Combined Science, English, Computer Science, History, Geography, and Business, with Higher-only boundaries and required practicals.
+- [Specification-code and Higher-only topic index](references/spec-topic-index.md): Public specification structure for Maths, Combined Science, English, Computer Science, History, Geography, Business, and Religious Studies, with Higher-only boundaries and required practicals.
 - [Differentiation and SEND scaffolding](references/differentiation-and-send.md): Support, Core, and Stretch versions, and 3-tier packs on the same topic.
 - [Inline SVG exam diagrams](references/svg-diagrams.md): Black-and-white SVG templates for geometry, coordinate grids, circuits, and Venn diagrams, and the `scripts/plot_svg.py` helper.
 - [GCSE formula and data sheets](references/gcse-formula-and-data-sheets.md): Physics equations to recall and equations given on the equation sheet, Maths formulae by tier, and Chemistry ions, gas tests, flame tests, and relative atomic masses.
@@ -37,6 +37,12 @@ All links below are relative to the repository root, so this index works offline
 - [Chemistry Higher quantitative mark scheme](examples/chemistry-higher-quantitative/mark-scheme.md): M_r, moles, reacting masses, limiting reactant, concentration, and percentage yield.
 - [Computer Science OCR J277 algorithms worksheet](examples/computer-science-ocr-j277-algorithms/worksheet.md): OCR J277-style Paper 2, 24 marks, 30 minutes, non-calculator.
 - [Computer Science OCR J277 algorithms mark scheme](examples/computer-science-ocr-j277-algorithms/mark-scheme.md): Search, merge sort, trace table, and a validated algorithm.
+- [History AQA 8145 medicine and sources worksheet](examples/history-aqa-8145-medicine-and-sources/worksheet.md): AQA 8145-style, 28 marks including 4 SPaG, with an original practice source.
+- [History AQA 8145 medicine and sources mark scheme](examples/history-aqa-8145-medicine-and-sources/mark-scheme.md): Describe, significance, and extended evaluation levels.
+- [Business Edexcel 1BS0 finance and marketing worksheet](examples/business-edexcel-1bs0-finance-and-marketing/worksheet.md): Original bakery case study, 28 marks, with finance calculations.
+- [Business Edexcel 1BS0 finance and marketing mark scheme](examples/business-edexcel-1bs0-finance-and-marketing/mark-scheme.md): Revenue, costs, profit, gross profit margin, break-even, and cash flow.
+- [Religious Studies AQA 8062 ethics worksheet](examples/religious-studies-aqa-8062-ethics/worksheet.md): AQA 8062-style theme questions, 27 marks including 3 SPaG.
+- [Religious Studies AQA 8062 ethics mark scheme](examples/religious-studies-aqa-8062-ethics/mark-scheme.md): 1, 2, 4, 5, and 12-mark items, balanced evaluation, and SPaG.
 
 ## Repository files
 
@@ -44,7 +50,7 @@ All links below are relative to the repository root, so this index works offline
 - [AGENTS.md](AGENTS.md): Instructions for coding agents editing this repository.
 - [scripts/install.sh](scripts/install.sh): POSIX sh installer with --target, --dry-run, and --help.
 - [scripts/install.ps1](scripts/install.ps1): Windows PowerShell installer with -Target, -DryRun, and -Help.
-- [scripts/render_html.py](scripts/render_html.py): Renders a worksheet and optional mark scheme as print-ready A4 HTML.
+- [scripts/render_html.py](scripts/render_html.py): Renders a worksheet and optional mark scheme as print-ready A4 HTML, with optional `--pdf`, `--accessible`, and `--interactive` modes.
 - [scripts/plot_svg.py](scripts/plot_svg.py): Draws deterministic black-and-white SVG triangles, coordinate grids, and bar charts.
 - [docs/preview-a4.png](docs/preview-a4.png): Page 1 of the Maths Higher quadratics paper rendered as A4.
 - [scripts/verify.sh](scripts/verify.sh): Validates metadata, links, example pairs, mark totals, numerical answers, the HTML renderer, and the installer.

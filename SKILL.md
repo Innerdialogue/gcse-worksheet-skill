@@ -1,6 +1,6 @@
 ---
 name: gcse-worksheet-skill
-description: Use this when creating, adapting, or checking a UK GCSE worksheet, practice paper, homework, or revision sheet with a separate teacher mark scheme for GCSE Maths, Biology, Chemistry, Physics, Combined Science, English Language, English Literature, History, Geography, Computer Science, or Business, for AQA, Pearson Edexcel, or OCR, at Foundation or Higher tier, with exam-board command words, realistic mark allocations, and British English.
+description: Use this when creating, adapting, or checking a UK GCSE worksheet, practice paper, homework, or revision sheet with a separate teacher mark scheme for GCSE Maths, Biology, Chemistry, Physics, Combined Science, English Language, English Literature, History, Geography, Computer Science, Business, or Religious Studies, for AQA, Pearson Edexcel, or OCR, at Foundation or Higher tier, with exam-board command words, realistic mark allocations, and British English.
 ---
 
 # GCSE Worksheet Skill
@@ -11,12 +11,13 @@ All questions must be **original**. Never copy or lightly reword past-paper ques
 
 ### Zero-hallucination quote and primary-source rule
 
-This rule is mandatory for **English Literature set texts** and **History primary sources**.
+This rule is mandatory for **English Literature set texts**, **History primary sources**, and **Religious Studies sacred-text references**.
 
 - If the user provides an extract or quotation, use it **verbatim**. Do not complete, correct, or extend it from memory.
 - If no extract is provided, do **not** present wording recalled from memory as a real quotation. Either write a clearly labelled **original unseen passage** or **original practice extract**, or build the questions around theme, character, structure, or context and insert a placeholder such as `[Teacher: insert chosen extract from Act X Scene Y here]`.
 - Never fabricate a "real" historical quotation, and never quote Shakespeare, Dickens, Priestley, or another set-text author from memory unless the wording has been checked against a verified text supplied for the task.
 - A public-domain extract may be used only when its wording has been checked against a reliable copy and the work is named.
+- For Religious Studies, do **not** quote a sacred text from memory. If the user supplies a verified quotation, use it verbatim. Otherwise ask students to refer to a teaching in their own words, or insert a placeholder such as `[Teacher: insert verified sacred-text quotation here]`. Never present invented wording as scripture.
 
 ## Reference files (load only what the task needs)
 
@@ -41,6 +42,9 @@ Worked examples to copy the format from:
 - [examples/physics-higher-energy-electricity/worksheet.md](examples/physics-higher-energy-electricity/worksheet.md) and [mark-scheme.md](examples/physics-higher-energy-electricity/mark-scheme.md)
 - [examples/chemistry-higher-quantitative/worksheet.md](examples/chemistry-higher-quantitative/worksheet.md) and [mark-scheme.md](examples/chemistry-higher-quantitative/mark-scheme.md)
 - [examples/computer-science-ocr-j277-algorithms/worksheet.md](examples/computer-science-ocr-j277-algorithms/worksheet.md) and [mark-scheme.md](examples/computer-science-ocr-j277-algorithms/mark-scheme.md)
+- [examples/history-aqa-8145-medicine-and-sources/worksheet.md](examples/history-aqa-8145-medicine-and-sources/worksheet.md) and [mark-scheme.md](examples/history-aqa-8145-medicine-and-sources/mark-scheme.md)
+- [examples/business-edexcel-1bs0-finance-and-marketing/worksheet.md](examples/business-edexcel-1bs0-finance-and-marketing/worksheet.md) and [mark-scheme.md](examples/business-edexcel-1bs0-finance-and-marketing/mark-scheme.md)
+- [examples/religious-studies-aqa-8062-ethics/worksheet.md](examples/religious-studies-aqa-8062-ethics/worksheet.md) and [mark-scheme.md](examples/religious-studies-aqa-8062-ethics/mark-scheme.md)
 
 ## Workflow
 
@@ -50,14 +54,14 @@ Before writing any question, fix these. If the user left one out, choose a sensi
 
 | Item | Options / default |
 | --- | --- |
-| Subject | Maths, Biology, Chemistry, Physics, Combined Science, English Language, English Literature, History, Geography, Computer Science, Business |
+| Subject | Maths, Biology, Chemistry, Physics, Combined Science, English Language, English Literature, History, Geography, Computer Science, Business, Religious Studies |
 | Exam board | AQA, Pearson Edexcel, OCR, or "board-neutral" (default: board-neutral, using conventions shared by all three) |
-| Tier | Foundation (grades 1–5) or Higher (grades 4–9) for tiered subjects; English, History, Geography, Computer Science, and Business are untiered |
+| Tier | Foundation (grades 1–5) or Higher (grades 4–9) for tiered subjects; English, History, Geography, Computer Science, Business, and Religious Studies are untiered |
 | Target grade band | e.g. 3–4, 5–6, 7–9; controls difficulty and how much scaffolding |
 | Topic / sub-topic | As specific as possible, e.g. "solving quadratics by factorising and the formula" |
 | Duration and total marks | Default about 1 mark per 1–1.5 minutes; state both in the header |
 | Calculator policy | Maths: state **Non-calculator** or **Calculator**. Science: calculators are allowed; say so |
-| Output format | Markdown (default) or printable A4 HTML from `scripts/render_html.py` |
+| Output format | Markdown (default), printable A4 HTML, PDF, accessible print theme, or offline interactive revision HTML from `scripts/render_html.py` |
 | Differentiation | Support / Scaffolded, Core (default), Stretch (Grade 8–9), or a 3-tier pack on the same topic |
 
 If the user names a board, follow that board's command words, paper conventions, and mark-scheme style (see the exam-boards reference). Use [references/spec-topic-index.md](references/spec-topic-index.md) to match the specification code, paper structure, and Higher-only boundary. If the request conflicts with the tier (for example, completing the square on a Foundation Maths sheet), say so and offer the nearest tier-appropriate alternative.
@@ -113,7 +117,7 @@ Do all of these before delivering. Fix any failure and check again.
 3. **Tier boundary audit:** on Foundation sheets, confirm no Higher-only content appears (for example, in Maths: completing the square, the quadratic formula, sine and cosine rules, circle theorems, conditional probability, histograms with unequal class widths, functions notation, iteration). On Higher sheets, confirm the stretch reaches grades 7–9.
 4. **Command word and demand check:** each command word matches what the mark scheme rewards.
 5. **Answer-leak check:** the student sheet contains no answers, worked solutions, or mark-scheme notes.
-6. **Board and originality check:** content fits the named board and tier; every question and passage is original. For English Literature and History, confirm the quote and primary-source rule: supplied extracts are verbatim, and any other passage is labelled as original or left as a teacher placeholder.
+6. **Board and originality check:** content fits the named board and tier; every question and passage is original. For English Literature, History, and Religious Studies, confirm the quote and primary-source rule: supplied extracts are verbatim, and any other passage is labelled as original or left as a teacher placeholder.
 7. **Language check:** British English spelling, clear wording, unambiguous questions, accessible layout.
 
 Finish with a short note listing the brief assumptions and confirming the gate checks passed. If any check could not be done, say which one.
@@ -126,7 +130,19 @@ If the user wants a printable paper, render the Markdown worksheet and its separ
 python3 scripts/render_html.py <worksheet.md> --mark-scheme <mark-scheme.md> --out <paper.html>
 ```
 
-The renderer is standard-library Python. It produces a self-contained A4 page with an exam header, right-aligned mark boxes, working lines, and inline SVG diagrams. The teacher mark scheme starts on a new printed page. Open the HTML in a browser and print to PDF if a PDF is needed.
+The renderer is standard-library Python. It produces a self-contained A4 page with an exam header, right-aligned mark boxes, working lines, and inline SVG diagrams. The teacher mark scheme starts on a new printed page.
+
+Optional modes:
+
+```sh
+python3 scripts/render_html.py <worksheet.md> --mark-scheme <mark-scheme.md> --out <paper.html> --pdf <paper.pdf>
+python3 scripts/render_html.py <worksheet.md> --mark-scheme <mark-scheme.md> --out <paper.html> --accessible
+python3 scripts/render_html.py <worksheet.md> --mark-scheme <mark-scheme.md> --out <revision.html> --interactive
+```
+
+- `--pdf <file.pdf>` writes a PDF when headless Chrome, Chromium, or WeasyPrint is installed. It refuses an empty path or a path containing `..`. If no PDF engine is installed, the HTML is still written and the script explains that the user should open the HTML file and press Ctrl+P, then Save as PDF.
+- `--accessible` uses a SEND / dyslexia-friendly print theme: Arial or Verdana, 12.5pt body text, line-height 1.65, extra letter and word spacing, a soft cream background on screen, high-contrast printing, uncluttered answer lines, and left-aligned text.
+- `--interactive` writes one offline HTML file, with no external scripts, where students type answers and open **Reveal Mark Scheme** only after trying a question.
 
 Generate an exact diagram before rendering when the worksheet needs one:
 

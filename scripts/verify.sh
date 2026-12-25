@@ -127,8 +127,8 @@ for ms in examples/*/mark-scheme.md; do
   dir=$(dirname "$ms")
   [ -f "$dir/worksheet.md" ] || bad "$ms has no paired worksheet.md"
 done
-if [ "$example_count" -ge 6 ]; then ok "$example_count example worksheet(s) found"; else bad "expected at least 6 example worksheets, found $example_count"; fi
-for ex in maths-higher-quadratics science-combined-osmosis english-language-unseen-analysis   physics-higher-energy-electricity chemistry-higher-quantitative computer-science-ocr-j277-algorithms; do
+if [ "$example_count" -ge 9 ]; then ok "$example_count example worksheet(s) found"; else bad "expected at least 9 example worksheets, found $example_count"; fi
+for ex in maths-higher-quadratics science-combined-osmosis english-language-unseen-analysis physics-higher-energy-electricity chemistry-higher-quantitative computer-science-ocr-j277-algorithms history-aqa-8145-medicine-and-sources business-edexcel-1bs0-finance-and-marketing religious-studies-aqa-8062-ethics; do
   if [ -s "examples/$ex/worksheet.md" ] && [ -s "examples/$ex/mark-scheme.md" ]; then
     ok "examples/$ex pair present"
   else
@@ -264,11 +264,52 @@ for needle in ["= 10 (%)", "0.42 mol/dm³"]:
     if needle not in sci_ms:
         errors.append(f"science mark scheme missing expected result: {needle}")
 
+
+bus_ws = pathlib.Path("examples/business-edexcel-1bs0-finance-and-marketing/worksheet.md").read_text(encoding="utf-8")
+bus_ms = pathlib.Path("examples/business-edexcel-1bs0-finance-and-marketing/mark-scheme.md").read_text(encoding="utf-8")
+hist_ws = pathlib.Path("examples/history-aqa-8145-medicine-and-sources/worksheet.md").read_text(encoding="utf-8")
+hist_ms = pathlib.Path("examples/history-aqa-8145-medicine-and-sources/mark-scheme.md").read_text(encoding="utf-8")
+rs_ws = pathlib.Path("examples/religious-studies-aqa-8062-ethics/worksheet.md").read_text(encoding="utf-8")
+rs_ms = pathlib.Path("examples/religious-studies-aqa-8062-ethics/mark-scheme.md").read_text(encoding="utf-8")
+
+revenue = 800 * Fraction("3.50")
+variable_costs = 800 * Fraction("1.40")
+total_costs = 840 + variable_costs
+profit = revenue - total_costs
+gross_profit = revenue - 1120
+gpm = gross_profit / revenue * 100
+break_even = Fraction(840) / (Fraction("3.50") - Fraction("1.40"))
+net_cash = 2800 - 1960
+closing_cash = 350 + net_cash
+expect("business revenue", revenue, 2800)
+expect("business variable costs", variable_costs, 1120)
+expect("business total costs", total_costs, 1960)
+expect("business profit", profit, 840)
+expect("business gross profit", gross_profit, 1680)
+expect("business gross profit margin", gpm, 60)
+expect("business break-even", break_even, 400)
+expect("business net cash flow", net_cash, 840)
+expect("business closing cash", closing_cash, 1190)
+expect("marks business", sum([1, 2, 1, 2, 2, 2, 3, 6, 9]), 28)
+expect("marks history", sum([4, 8, 12, 4]), 28)
+expect("marks religious studies", sum([1, 2, 4, 5, 12, 3]), 27)
+
+for needle in ["£2,800", "£1,960", "£840", "60%", "400 loaves", "£1,190"]:
+    if needle not in bus_ms:
+        errors.append(f"business mark scheme missing expected result: {needle}")
+for needle in ["800", "£3.50", "£1,120", "£840", "£1.40", "£350", "£2,800", "£1,960"]:
+    if needle not in bus_ws:
+        errors.append(f"business worksheet missing case-study figure: {needle}")
+if "original practice extract" not in hist_ws.lower() and "Original practice extract" not in hist_ws:
+    errors.append("history worksheet does not label the source as an original practice extract")
+if "sacred" not in rs_ws.lower():
+    errors.append("religious studies worksheet does not mention sacred writings")
+
 if errors:
     for e in errors:
         print("  " + e)
     sys.exit(1)
-print("  recomputed maths, science, physics, chemistry, and computer science answers match the mark schemes")
+print("  recomputed maths, science, physics, chemistry, computer science, and business answers match the mark schemes")
 PY
   then ok "numerical answers recomputed with python3"; else bad "numerical answer check failed"; fi
 else
@@ -333,11 +374,85 @@ if command -v python3 >/dev/null 2>&1; then
     fi
     if grep -q 'class="marks"' "$out"; then ok "$name: mark boxes present"; else bad "$name: mark boxes missing"; fi
   done
-  if [ "$rendered" -ge 6 ]; then ok "rendered $rendered example paper(s) to HTML"; else bad "expected to render 6 example papers, rendered $rendered"; fi
+  if [ "$rendered" -ge 9 ]; then ok "rendered $rendered example paper(s) to HTML"; else bad "expected to render 9 example papers, rendered $rendered"; fi
   if [ "$svg_seen" -ge 1 ]; then ok "SVG passthrough checked"; else bad "no example SVG was preserved"; fi
 else
   bad "python3 not found; renderer checks could not run"
 fi
+
+
+  echo "== Renderer modes =="
+  sample_ws=examples/maths-higher-quadratics/worksheet.md
+  sample_ms=examples/maths-higher-quadratics/mark-scheme.md
+  if python3 scripts/render_html.py "$sample_ws" --mark-scheme "$sample_ms" --out "$tmp/accessible.html" --accessible; then
+    if grep -q '<body class="accessible">' "$tmp/accessible.html" && grep -q 'Arial, Verdana, sans-serif' "$tmp/accessible.html" && grep -q 'font-size: 12.5pt' "$tmp/accessible.html" && grep -q 'line-height: 1.65' "$tmp/accessible.html" && grep -q '#fdfaf2' "$tmp/accessible.html" && grep -q 'text-align: left' "$tmp/accessible.html"; then
+      ok "--accessible theme present"
+    else
+      bad "--accessible theme incomplete"
+    fi
+  else
+    bad "--accessible render failed"
+  fi
+
+  interactive_ok=0
+  for ws in examples/*/worksheet.md; do
+    [ -f "$ws" ] || continue
+    dir=$(dirname "$ws")
+    name=$(basename "$dir")
+    ms="$dir/mark-scheme.md"
+    out="$tmp/$name-interactive.html"
+    if python3 scripts/render_html.py "$ws" --mark-scheme "$ms" --out "$out" --interactive; then
+      if grep -q '<textarea' "$out" && grep -q '<summary>Reveal Mark Scheme</summary>' "$out" && grep -q '<details' "$out" && ! grep -qi '<script' "$out" && ! grep -Eq '(src|href)="https?://' "$out"; then
+        interactive_ok=$((interactive_ok + 1))
+      else
+        bad "$name: interactive HTML missing answer boxes or reveal toggles, or it loads external content"
+      fi
+    else
+      bad "$name: interactive render failed"
+    fi
+  done
+  if [ "$interactive_ok" -ge 9 ]; then ok "interactive revision HTML for $interactive_ok example(s)"; else bad "expected 9 interactive renders, got $interactive_ok"; fi
+
+  if python3 scripts/render_html.py "$sample_ws" --out "$tmp/pdf-empty.html" --pdf '' >/dev/null 2>&1; then
+    bad "empty PDF path was accepted"
+  else
+    ok "empty PDF path refused"
+  fi
+  if python3 scripts/render_html.py "$sample_ws" --out "$tmp/pdf-dotdot.html" --pdf '../bad.pdf' >/dev/null 2>&1; then
+    bad "PDF path containing '..' was accepted"
+  else
+    ok "PDF path containing '..' refused"
+  fi
+
+  pdf_engine=
+  for engine in google-chrome chromium chromium-browser weasyprint; do
+    if command -v "$engine" >/dev/null 2>&1; then
+      pdf_engine=$engine
+      break
+    fi
+  done
+  if [ -n "$pdf_engine" ]; then
+    if python3 scripts/render_html.py "$sample_ws" --mark-scheme "$sample_ms" --out "$tmp/pdf-source.html" --pdf "$tmp/paper.pdf"; then
+      if [ -s "$tmp/paper.pdf" ] && head -c 5 "$tmp/paper.pdf" | grep -q '%PDF-'; then
+        ok "--pdf wrote a PDF using $pdf_engine"
+      else
+        bad "--pdf output is not a PDF"
+      fi
+    else
+      bad "--pdf failed even though $pdf_engine is installed"
+    fi
+  else
+    echo "SKIP  --pdf: no Chrome, Chromium, or WeasyPrint installed."
+    if python3 scripts/render_html.py "$sample_ws" --out "$tmp/no-engine.html" --pdf "$tmp/no-engine.pdf" >"$tmp/no-engine.log" 2>&1; then
+      bad "--pdf succeeded without a PDF engine"
+    else
+      if grep -q 'Ctrl+P' "$tmp/no-engine.log" && grep -q 'Save as PDF' "$tmp/no-engine.log" && [ -s "$tmp/no-engine.html" ]; then
+        ok "--pdf without an engine explains how to save a PDF from the HTML"
+      else
+        bad "--pdf without an engine did not give the plain-English fallback"
+      fi
+    fi
+  fi
 
 echo "== SVG plot helper =="
 if command -v python3 >/dev/null 2>&1; then

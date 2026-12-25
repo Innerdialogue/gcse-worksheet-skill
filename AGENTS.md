@@ -20,7 +20,7 @@ gcse-worksheet-skill/
 ├── scripts/
 │   ├── install.sh            # POSIX sh installer (--target, --dry-run, --help)
 │   ├── install.ps1           # Windows PowerShell installer (-Target, -DryRun, -Help)
-│   ├── render_html.py        # A4 HTML renderer for worksheets and mark schemes
+│   ├── render_html.py        # A4 HTML renderer, with --pdf, --accessible, and --interactive
 │   ├── plot_svg.py           # deterministic SVG triangles, grids, and bar charts
 │   └── verify.sh             # verification script
 ├── docs/
@@ -50,8 +50,8 @@ sh -n scripts/install.sh
 - Keep `scripts/install.sh` and `scripts/verify.sh` POSIX `sh` / `dash` compatible and executable.
 - Keep `scripts/render_html.py` and `scripts/plot_svg.py` standard-library only, executable, and safe against empty inputs and paths containing `..`.
 - Keep the ten reference files listed in `SKILL.md`, including the specification-code index, differentiation guide, SVG diagram guide, and formula and data sheets.
-- Keep the quote and primary-source rule in `SKILL.md` and `references/quality-checklist.md`.
-- Keep all six example pairs, and keep `docs/preview-a4.png` as a real render of the Maths Higher quadratics paper.
+- Keep the quote and primary-source rule in `SKILL.md` and `references/quality-checklist.md`, including Religious Studies sacred-text references.
+- Keep all nine example pairs, including History, Business, and Religious Studies, and keep `docs/preview-a4.png` as a real render of the Maths Higher quadratics paper.
 - Keep the installer safe: it must refuse to install into this repository and must not replace symbolic links.
 - Keep CI read-only: `permissions: contents: read`, with no deploy steps, publishing, or secrets.
 
