@@ -24,6 +24,19 @@ ______________________________________________________
 
 **2.** In the required practical on osmosis in potato tissue, students place potato cylinders in sugar solutions of different concentrations.
 
+The diagram shows a potato cylinder in a beaker of sugar solution.
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 210" width="360" role="img" aria-label="Potato cylinder in a beaker of sugar solution">
+  <path d="M70,36 V168 H250 V36" fill="none" stroke="#000" stroke-width="2"/>
+  <path d="M70,78 H250" fill="none" stroke="#000" stroke-width="1.2"/>
+  <rect x="142" y="92" width="36" height="62" fill="#fff" stroke="#000" stroke-width="1.6"/>
+  <text x="258" y="70" font-family="sans-serif" font-size="13">sugar solution</text>
+  <line x1="256" y1="66" x2="236" y2="100" stroke="#000" stroke-width="1"/>
+  <text x="258" y="130" font-family="sans-serif" font-size="13">potato cylinder</text>
+  <line x1="256" y1="126" x2="180" y2="124" stroke="#000" stroke-width="1"/>
+  <text x="70" y="198" font-family="sans-serif" font-size="12">Diagram NOT accurately drawn</text>
+</svg>
+
 State the independent variable in this investigation. **[1 mark]**
 
 ______________________________________________________

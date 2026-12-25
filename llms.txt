@@ -17,7 +17,10 @@ All links below are relative to the repository root, so this index works offline
 - [Subject blueprints](references/subject-blueprints.md): Worksheet structures and traps for Maths, the sciences, English, History, Geography, Computer Science, and Business.
 - [Mark scheme standards](references/mark-scheme-standards.md): M1/A1/B1/ft notation, level-of-response rubrics, SPaG marks, and misconception notes.
 - [Printable templates](references/printable-templates.md): Markdown and print-ready A4 HTML/CSS templates.
-- [Quality checklist](references/quality-checklist.md): Pre-delivery verification checklist.
+- [Quality checklist](references/quality-checklist.md): Pre-delivery verification checklist, including the mandatory Python verification pass for Maths and Science.
+- [Specification-code and Higher-only topic index](references/spec-topic-index.md): Public specification structure for Maths, Combined Science, English, Computer Science, History, Geography, and Business, with Higher-only boundaries and required practicals.
+- [Differentiation and SEND scaffolding](references/differentiation-and-send.md): Support, Core, and Stretch versions, and 3-tier packs on the same topic.
+- [Inline SVG exam diagrams](references/svg-diagrams.md): Black-and-white SVG templates for geometry, coordinate grids, circuits, and Venn diagrams.
 
 ## Examples
 
@@ -34,6 +37,7 @@ All links below are relative to the repository root, so this index works offline
 - [AGENTS.md](AGENTS.md): Instructions for coding agents editing this repository.
 - [scripts/install.sh](scripts/install.sh): POSIX sh installer with --target, --dry-run, and --help.
 - [scripts/install.ps1](scripts/install.ps1): Windows PowerShell installer with -Target, -DryRun, and -Help.
-- [scripts/verify.sh](scripts/verify.sh): Validates metadata, links, example pairs, mark totals, numerical answers, and the installer.
+- [scripts/render_html.py](scripts/render_html.py): Renders a worksheet and optional mark scheme as print-ready A4 HTML.
+- [scripts/verify.sh](scripts/verify.sh): Validates metadata, links, example pairs, mark totals, numerical answers, the HTML renderer, and the installer.
 - [.github/workflows/ci.yml](.github/workflows/ci.yml): Read-only CI (contents: read) running the verifier.
 - [LICENSE](LICENSE): MIT licence for this repository.

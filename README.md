@@ -11,6 +11,11 @@ A portable AI agent skill for generating exam-grade UK GCSE worksheets and separ
 - Uses UK GCSE command words, realistic mark allocations, answer space, and British English spelling.
 - Always writes a **separate** teacher mark scheme with M1/A1/B1/ft notation or level-of-response bands, indicative content, and common misconceptions.
 - Runs a self-verification gate: independent re-solve, mark-sum audit, tier boundary audit, and answer-leak check.
+- Checks specification codes and Higher-only boundaries with a public spec-structure index.
+- Requires a Python (`python3`) verification pass for Maths and Science calculations, equations, percentage changes, unit conversions, and mark totals.
+- Can produce Support, Core, and Stretch versions, or a 3-tier pack, on the same topic.
+- Can include print-sharp inline SVG exam diagrams.
+- Can render a worksheet and its mark scheme as print-ready A4 HTML with `scripts/render_html.py`.
 
 ## Subjects and boards
 
@@ -33,7 +38,10 @@ gcse-worksheet-skill/
 │   ├── subject-blueprints.md
 │   ├── mark-scheme-standards.md
 │   ├── printable-templates.md
-│   └── quality-checklist.md
+│   ├── quality-checklist.md
+│   ├── spec-topic-index.md
+│   ├── differentiation-and-send.md
+│   └── svg-diagrams.md
 ├── examples/                 # original worked worksheets with separate mark schemes
 │   ├── maths-higher-quadratics/
 │   ├── science-combined-osmosis/
@@ -41,6 +49,7 @@ gcse-worksheet-skill/
 ├── scripts/
 │   ├── install.sh
 │   ├── install.ps1
+│   ├── render_html.py
 │   └── verify.sh
 ├── README.md
 ├── AGENTS.md
@@ -74,9 +83,19 @@ powershell -ExecutionPolicy Bypass -File scripts/install.ps1 -Target claude
 powershell -ExecutionPolicy Bypass -File scripts/install.ps1 -Target ./my-skills -DryRun
 ```
 
-The installer copies `SKILL.md`, `references/`, and `examples/` into `<target>/gcse-worksheet-skill/`. If that folder already exists, it is replaced with the version from this repository. The installer refuses to install into this repository itself and refuses to replace a symbolic link. Run `sh scripts/install.sh --help` for all options.
+The installer copies `SKILL.md`, `references/`, `examples/`, and `scripts/render_html.py` into `<target>/gcse-worksheet-skill/`. If that folder already exists, it is replaced with the version from this repository. The installer refuses to install into this repository itself and refuses to replace a symbolic link. Run `sh scripts/install.sh --help` for all options.
 
-You can also copy `SKILL.md`, `references/`, and `examples/` by hand into a folder named `gcse-worksheet-skill` inside your agent's skills directory.
+You can also copy `SKILL.md`, `references/`, `examples/`, and `scripts/render_html.py` by hand into a folder named `gcse-worksheet-skill` inside your agent's skills directory.
+
+## Printable A4 HTML
+
+Render a worksheet, and optionally its mark scheme, with the standard-library renderer:
+
+```sh
+python3 scripts/render_html.py examples/science-combined-osmosis/worksheet.md --mark-scheme examples/science-combined-osmosis/mark-scheme.md --out osmosis-paper.html
+```
+
+The HTML uses A4 page size, an exam header with Name, Date, Tier, Time allowed, and Total marks, right-aligned mark boxes, and dotted answer lines. If a mark scheme is included, it starts on a new printed page. Inline SVG diagrams are kept. Open the HTML in a browser and use the browser's print command to save a PDF.
 
 ## Examples
 
@@ -93,7 +112,7 @@ All questions and the English passage are original. No past-paper text is reprod
 - To install: a POSIX shell (`sh`, for example `dash` or `bash`) for `scripts/install.sh`, or Windows PowerShell for `scripts/install.ps1`.
 - To use the skill: an AI agent that reads `SKILL.md` skill folders.
 - `git` to clone this repository (or download it as an archive).
-- `python3` is optional: when present, `scripts/verify.sh` recomputes the numerical answers in the Maths and Science examples.
+- `python3` is needed for `scripts/render_html.py`, and for the numerical and renderer checks in `scripts/verify.sh`.
 
 ## Verifying
 
@@ -103,7 +122,7 @@ From the repository root:
 sh scripts/verify.sh
 ```
 
-The script checks the `SKILL.md` frontmatter, resolves relative Markdown links in `SKILL.md`, `README.md`, `AGENTS.md`, `llms.txt`, `references/`, and `examples/`, checks that every example worksheet has a paired mark scheme with the same total marks and that question marks add up to that total, recomputes the numerical answers when `python3` is available, and tests `scripts/install.sh` syntax, `--dry-run`, and installation into a temporary directory.
+The script checks the `SKILL.md` frontmatter, resolves relative Markdown links in `SKILL.md`, `README.md`, `AGENTS.md`, `llms.txt`, `references/`, and `examples/`, checks that every example worksheet has a paired mark scheme with the same total marks and that question marks add up to that total, recomputes the numerical answers when `python3` is available, compiles `scripts/render_html.py`, renders all three example papers to HTML in a temporary directory, and tests `scripts/install.sh` syntax, `--dry-run`, and installation into a temporary directory.
 
 CI runs `sh scripts/verify.sh` on every push and pull request to `main` (see [`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
 

@@ -10,7 +10,8 @@ This repository contains one portable AI agent skill, `gcse-worksheet-skill`, fo
 gcse-worksheet-skill/
 ├── SKILL.md                  # skill instructions (frontmatter name: gcse-worksheet-skill)
 ├── references/               # exam boards and tiering, command words, subject blueprints,
-│                             # mark scheme standards, printable templates, quality checklist
+│                             # mark scheme standards, printable templates, quality checklist,
+│                             # spec-topic index, differentiation and SEND, SVG diagrams
 ├── examples/
 │   └── <example>/
 │       ├── worksheet.md      # student worksheet
@@ -18,6 +19,7 @@ gcse-worksheet-skill/
 ├── scripts/
 │   ├── install.sh            # POSIX sh installer (--target, --dry-run, --help)
 │   ├── install.ps1           # Windows PowerShell installer (-Target, -DryRun, -Help)
+│   ├── render_html.py        # A4 HTML renderer for worksheets and mark schemes
 │   └── verify.sh             # verification script
 ├── README.md
 ├── AGENTS.md
@@ -34,7 +36,7 @@ dash scripts/verify.sh
 sh -n scripts/install.sh
 ```
 
-`scripts/verify.sh` checks the frontmatter, relative links, paired example files, mark totals, numerical answers (when `python3` is available), and the installer. It exits non-zero on any failure. Do not weaken its checks to make a run pass; fix the cause instead.
+`scripts/verify.sh` checks the frontmatter, relative links, paired example files, mark totals, numerical answers (when `python3` is available), the HTML renderer, and the installer. It exits non-zero on any failure. Do not weaken its checks to make a run pass; fix the cause instead.
 
 ## Rules for agents editing this repository
 
@@ -42,6 +44,8 @@ sh -n scripts/install.sh
 - Keep every `examples/<name>/worksheet.md` paired with `mark-scheme.md`, and keep the mark totals consistent.
 - Recompute every numerical answer, unit, and mark allocation in examples before changing them. Use Python or another independent method.
 - Keep `scripts/install.sh` and `scripts/verify.sh` POSIX `sh` / `dash` compatible and executable.
+- Keep `scripts/render_html.py` standard-library only, executable, and safe against empty inputs and paths containing `..`.
+- Keep the nine reference files listed in `SKILL.md`, including the specification-code index, differentiation guide, and SVG diagram guide.
 - Keep the installer safe: it must refuse to install into this repository and must not replace symbolic links.
 - Keep CI read-only: `permissions: contents: read`, with no deploy steps, publishing, or secrets.
 

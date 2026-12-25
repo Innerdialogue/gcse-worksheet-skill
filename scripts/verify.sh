@@ -37,7 +37,8 @@ fi
 echo "== Required files =="
 for req in README.md AGENTS.md llms.txt LICENSE .gitignore scripts/install.sh scripts/install.ps1 scripts/verify.sh .github/workflows/ci.yml \
   references/exam-boards-and-tiering.md references/command-words.md references/subject-blueprints.md \
-  references/mark-scheme-standards.md references/printable-templates.md references/quality-checklist.md; do
+  references/mark-scheme-standards.md references/printable-templates.md references/quality-checklist.md \
+  references/spec-topic-index.md references/differentiation-and-send.md references/svg-diagrams.md scripts/render_html.py; do
   if [ -s "$req" ]; then ok "$req present"; else bad "$req missing or empty"; fi
 done
 
@@ -182,6 +183,70 @@ else
   echo "SKIP  python3 not found; numerical answer check skipped."
 fi
 
+
+echo "== HTML renderer =="
+if command -v python3 >/dev/null 2>&1; then
+  if [ -x scripts/render_html.py ]; then ok "scripts/render_html.py is executable"; else bad "scripts/render_html.py is not executable"; fi
+  if python3 -m py_compile scripts/render_html.py; then ok "python3 -m py_compile scripts/render_html.py"; else bad "scripts/render_html.py failed to compile"; fi
+  if python3 scripts/render_html.py --help >/dev/null; then ok "render_html.py --help"; else bad "render_html.py --help failed"; fi
+  if python3 scripts/render_html.py '' --out "$tmp/empty.html" >/dev/null 2>&1; then
+    bad "empty worksheet path was accepted"
+  else
+    ok "empty worksheet path refused"
+  fi
+  if python3 scripts/render_html.py '../outside.md' --out "$tmp/dotdot.html" >/dev/null 2>&1; then
+    bad "worksheet path containing '..' was accepted"
+  else
+    ok "worksheet path containing '..' refused"
+  fi
+
+  rendered=0
+  svg_seen=0
+  for ws in examples/*/worksheet.md; do
+    [ -f "$ws" ] || continue
+    dir=$(dirname "$ws")
+    name=$(basename "$dir")
+    ms="$dir/mark-scheme.md"
+    out="$tmp/$name.html"
+    if [ -f "$ms" ]; then
+      if python3 scripts/render_html.py "$ws" --mark-scheme "$ms" --out "$out"; then
+        rendered=$((rendered + 1))
+      else
+        bad "render failed for $ws"
+        continue
+      fi
+    else
+      bad "$ws has no mark scheme to render"
+      continue
+    fi
+    if [ ! -s "$out" ]; then bad "$out is empty"; continue; fi
+    if grep -q '@page { size: A4; margin: 18mm; }' "$out"; then ok "$name: A4 @page rule"; else bad "$name: missing A4 @page rule"; fi
+    if grep -q 'class="exam-header"' "$out" && grep -q '>Name<' "$out" && grep -q '>Date<' "$out" && grep -q '>Tier<' "$out" && grep -q 'Total marks' "$out"; then
+      ok "$name: exam header present"
+    else
+      bad "$name: exam header incomplete"
+    fi
+    if grep -q 'class="sheet mark-scheme"' "$out" && grep -q 'break-before: page' "$out"; then
+      ok "$name: mark scheme page break"
+    else
+      bad "$name: mark scheme page break missing"
+    fi
+    if grep -q '<svg' "$ws"; then
+      if grep -q '<svg' "$out"; then
+        svg_seen=$((svg_seen + 1))
+        ok "$name: inline SVG preserved"
+      else
+        bad "$name: inline SVG missing from HTML"
+      fi
+    fi
+    if grep -q 'class="marks"' "$out"; then ok "$name: mark boxes present"; else bad "$name: mark boxes missing"; fi
+  done
+  if [ "$rendered" -ge 3 ]; then ok "rendered $rendered example paper(s) to HTML"; else bad "expected to render 3 example papers, rendered $rendered"; fi
+  if [ "$svg_seen" -ge 1 ]; then ok "SVG passthrough checked"; else bad "no example SVG was preserved"; fi
+else
+  bad "python3 not found; renderer checks could not run"
+fi
+
 echo "== Installer =="
 if sh -n scripts/install.sh && dash -n scripts/install.sh; then ok "scripts/install.sh syntax (sh and dash)"; else bad "scripts/install.sh syntax"; fi
 
@@ -194,7 +259,7 @@ fi
 
 inst="$tmp/install-target"
 if sh scripts/install.sh --target "$inst" >/dev/null; then
-  if [ -f "$inst/gcse-worksheet-skill/SKILL.md" ] && [ -d "$inst/gcse-worksheet-skill/references" ] && [ -d "$inst/gcse-worksheet-skill/examples" ]; then
+  if [ -f "$inst/gcse-worksheet-skill/SKILL.md" ] && [ -d "$inst/gcse-worksheet-skill/references" ] && [ -d "$inst/gcse-worksheet-skill/examples" ] && [ -f "$inst/gcse-worksheet-skill/scripts/render_html.py" ]; then
     ok "install into temporary directory"
   else
     bad "installed copy is incomplete"

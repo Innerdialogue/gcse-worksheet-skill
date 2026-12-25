@@ -18,7 +18,10 @@ All questions must be **original**. Never copy or lightly reword past-paper ques
 | [references/subject-blueprints.md](references/subject-blueprints.md) | Subject-specific structure, question types, and traps for each subject |
 | [references/mark-scheme-standards.md](references/mark-scheme-standards.md) | M1/A1/B1/ft notation, level-of-response bands, SPaG marks, misconception notes |
 | [references/printable-templates.md](references/printable-templates.md) | Markdown and print-ready A4 HTML/CSS templates for the worksheet and mark scheme |
-| [references/quality-checklist.md](references/quality-checklist.md) | The final pre-delivery checklist |
+| [references/quality-checklist.md](references/quality-checklist.md) | The final pre-delivery checklist, including the mandatory Python verification pass |
+| [references/spec-topic-index.md](references/spec-topic-index.md) | Specification codes, paper structure, Higher-only boundaries, and AQA 8464 required practicals |
+| [references/differentiation-and-send.md](references/differentiation-and-send.md) | Support, Core, and Stretch versions, including a 3-tier pack and SEND scaffolding |
+| [references/svg-diagrams.md](references/svg-diagrams.md) | Print-sharp black-and-white inline SVG diagrams |
 
 Worked examples to copy the format from:
 
@@ -41,9 +44,12 @@ Before writing any question, fix these. If the user left one out, choose a sensi
 | Topic / sub-topic | As specific as possible, e.g. "solving quadratics by factorising and the formula" |
 | Duration and total marks | Default about 1 mark per 1–1.5 minutes; state both in the header |
 | Calculator policy | Maths: state **Non-calculator** or **Calculator**. Science: calculators are allowed; say so |
-| Output format | Markdown (default) or printable A4 HTML |
+| Output format | Markdown (default) or printable A4 HTML from `scripts/render_html.py` |
+| Differentiation | Support / Scaffolded, Core (default), Stretch (Grade 8–9), or a 3-tier pack on the same topic |
 
-If the user names a board, follow that board's command words, paper conventions, and mark-scheme style (see the exam-boards reference). If the request conflicts with the tier (for example, completing the square on a Foundation Maths sheet), say so and offer the nearest tier-appropriate alternative.
+If the user names a board, follow that board's command words, paper conventions, and mark-scheme style (see the exam-boards reference). Use [references/spec-topic-index.md](references/spec-topic-index.md) to match the specification code, paper structure, and Higher-only boundary. If the request conflicts with the tier (for example, completing the square on a Foundation Maths sheet), say so and offer the nearest tier-appropriate alternative.
+
+If the user asks for Support, Core, Stretch, or a 3-tier pack, follow [references/differentiation-and-send.md](references/differentiation-and-send.md). A 3-tier pack keeps the same topic and tier boundary, and gives each version its own worksheet and mark scheme.
 
 ### 2. Build the pedagogical progression
 
@@ -63,7 +69,8 @@ Rough mark split: about 25–35% warm-up, 40–50% core, 20–30% exam-style and
 - Match marks to demand: `[1 mark]` for a single fact or value, `[2 marks]`–`[4 marks]` for methods and explanations, `[6 marks]` for level-of-response Science and short extended answers, up to `[9 marks]` or `[12 marks]` for longer Humanities and English responses.
 - Use the command word that matches what is marked (see [references/command-words.md](references/command-words.md)). "State" means no explanation; "Explain" needs reasons; "Show that" gives the answer and marks the working.
 - Leave answer space: lines for prose, a working box for calculations, and units printed after the answer line where a unit is expected.
-- Give data in tables with units in the headings. Make diagrams describable in words or simple ASCII/Markdown if no image is available; never refer to a figure that is not there.
+- Give data in tables with units in the headings. If a figure is needed, use a black-and-white inline SVG from [references/svg-diagrams.md](references/svg-diagrams.md), or describe it fully in words. Never refer to a figure that is not there.
+- For Support versions, add a worked example, a reminder box, chunked parts, and sentence starters where they help. For Stretch versions, use unseen multi-step problems, proof, or error-spotting, without crossing the tier boundary.
 - Keep numbers realistic and suitable for the calculator policy. On non-calculator sheets, choose values that give exact or simple answers.
 - Use British English spelling and conventions throughout: analyse, summarise, colour, metres, standardise, practise (verb), practice (noun), labelled, modelled. Use UK units and contexts.
 - Do not reveal answers in the question text, hints, tables, or file names of the student sheet.
@@ -86,7 +93,7 @@ See [references/mark-scheme-standards.md](references/mark-scheme-standards.md).
 
 Do all of these before delivering. Fix any failure and check again.
 
-1. **Independent re-solve:** answer every question from scratch without looking at the mark scheme, then compare. Recompute every numerical answer, unit conversion, percentage, and equation, with a calculator, Python, or another independent method. Check significant figures, rounding, and units.
+1. **Independent re-solve:** answer every question from scratch without looking at the mark scheme, then compare. For every Maths, Physics, Chemistry, Biology, and Combined Science calculation, equation, percentage change, unit conversion, and mark-total sum, run an explicit `python3` verification pass before finalising the worksheet. Never trust mental arithmetic. Use the template in [references/quality-checklist.md](references/quality-checklist.md). Check significant figures, rounding, and units.
 2. **Mark-sum audit:** add the marks on each question and sub-part. The sum must equal the total in the worksheet header and the total in the mark scheme. Each question's mark-scheme marks must add up to the marks printed on that question.
 3. **Tier boundary audit:** on Foundation sheets, confirm no Higher-only content appears (for example, in Maths: completing the square, the quadratic formula, sine and cosine rules, circle theorems, conditional probability, histograms with unequal class widths, functions notation, iteration). On Higher sheets, confirm the stretch reaches grades 7–9.
 4. **Command word and demand check:** each command word matches what the mark scheme rewards.
@@ -96,10 +103,22 @@ Do all of these before delivering. Fix any failure and check again.
 
 Finish with a short note listing the brief assumptions and confirming the gate checks passed. If any check could not be done, say which one.
 
+### 6. Render printable A4 HTML when asked
+
+If the user wants a printable paper, render the Markdown worksheet and its separate mark scheme:
+
+```sh
+python3 scripts/render_html.py <worksheet.md> --mark-scheme <mark-scheme.md> --out <paper.html>
+```
+
+The renderer is standard-library Python. It produces a self-contained A4 page with an exam header, right-aligned mark boxes, working lines, and inline SVG diagrams. The teacher mark scheme starts on a new printed page. Open the HTML in a browser and print to PDF if a PDF is needed.
+
 ## Output checklist
 
 - [ ] Student worksheet with header block, numbered questions, command words, `[n marks]`, and answer space
 - [ ] Separate teacher mark scheme with notation or level bands, indicative content, and common misconceptions
 - [ ] Mark totals agree everywhere
 - [ ] Tier, board, calculator policy, and British English respected
-- [ ] Self-Verification Gate completed
+- [ ] Self-Verification Gate completed, including the Python check for Maths and Science calculations
+- [ ] Differentiation mode applied when requested
+- [ ] Specification code and Higher-only boundary checked when a board is named

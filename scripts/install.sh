@@ -24,7 +24,7 @@ Options:
   -h, --help             Show this help and exit.
 
 The skill is installed as <target>/gcse-worksheet-skill/, containing SKILL.md,
-references/, and examples/. If that folder already exists, it is replaced with
+references/, examples/, and scripts/render_html.py. If that folder already exists, it is replaced with
 the version from this repository.
 
 Examples:
@@ -127,6 +127,11 @@ cp -- "$REPO_ROOT/SKILL.md" "$DEST/" || die "failed to copy SKILL.md"
 cp -R -- "$REPO_ROOT/references" "$DEST/" || die "failed to copy references/"
 if [ -d "$REPO_ROOT/examples" ]; then
   cp -R -- "$REPO_ROOT/examples" "$DEST/" || die "failed to copy examples/"
+fi
+if [ -f "$REPO_ROOT/scripts/render_html.py" ]; then
+  mkdir -p -- "$DEST/scripts" || die "cannot create $DEST/scripts"
+  cp -- "$REPO_ROOT/scripts/render_html.py" "$DEST/scripts/" || die "failed to copy scripts/render_html.py"
+  chmod +x "$DEST/scripts/render_html.py" || true
 fi
 [ -f "$DEST/SKILL.md" ] || die "installed copy is missing SKILL.md: $DEST"
 
